@@ -1,0 +1,196 @@
+# Vokabeltrainer – Spec für die Rails-App
+
+Ziel: Den Node-Prototyp (`reference/prototype/`) als ordentliche Rails-App neu bauen. Dazu kommen
+Benutzerkonten, saubere Persistenz, Tests und Deployment auf einen eigenen Server. Fachlich und vom UX-Gefühl her
+ist der Prototyp die Referenz. **Lies ihn zuerst komplett** (`server/cards.ts`, `server/mcp.ts`, `public/app.js`,
+`public/check.js`, `public/style.css`).
+
+## Produktprinzipien (nicht verhandelbar)
+
+1. **Keine Gängelei.** Keine Streaks, keine Tagesziele, keine Push-Nachrichten, keine Gamification, kein
+   „247 Karten überfällig“. Fällige Karten sind ein Angebot. Standardmäßig holt eine Session 20 Karten.
+2. **Selbst schreiben statt umdrehen.** Jede Abfrage ist ein Eingabefeld. „Aufdecken“ gibt es nur als Ausweg.
+3. **Eigene Inhalte, schnell rein.** Schnell-Import per Textzeilen und MCP-Tools für Claude.
+4. **Tolerant prüfen, ehrlich bewerten.** Ein fehlender Akzent, ein falscher Artikel oder ein Tippfehler zählt als „fast“ und
+   führt zum Vorschlag *Schwer*. Der Nutzer kann immer übersteuern („Stimmt doch“, Tasten 1–4).
+5. **Ruhige, schnelle UI.** Mobile first, eine Hand, wenig Chrome. Optik wie im Prototyp (`style.css` übernehmen).
+
+## Stack
+
+- Rails 8.x, Ruby 3.4+, **SQLite** für alle Umgebungen (Solid Queue/Cache/Cable sind ok, wenn du sie brauchst)
+- Hotwire (Turbo + Stimulus), importmap, Propshaft. **Kein** Node-Build, **kein** Tailwind: `style.css` aus dem
+  Prototyp portieren
+- Auth: `bin/rails generate authentication` (Rails-8-Generator). Registrierung selbst ergänzen (siehe unten)
+- Tests: Minitest und System-Tests (Capybara, headless Chrome)
+- Deployment: Kamal 2 auf eigenen Server, SQLite in einem persistenten Volume (`storage/`)
+- UI-Sprache Deutsch, Code und Kommentare auf Englisch
+
+### FSRS – Entscheidung vor dem Start treffen
+
+Das Scheduling muss FSRS sein, mit Parität zum Prototyp (`ts-fsrs`, retention 0.9, fuzz an, Learning-Steps Default).
+Prüfe in dieser Reihenfolge und entscheide mit kurzer Begründung:
+
+1. `fsrs_ruby`: Port von ts-fsrs v6, laut README gegen TS kreuzvalidiert. Rails-8-Kompatibilität prüfen.
+2. `nagori-fsrs`: Ruby-Bindings für fsrs-rs (FSRS-6), mit Prebuilds. Prüfen, ob es Prebuilds für die Server-Plattform gibt.
+3. `fsrs` (rb-fsrs): Die letzte Version pinnt `activesupport ~> 7.0` und kollidiert damit mit Rails 8. Nur nehmen,
+   wenn es eine neuere, kompatible Version gibt.
+4. Fallback: eine eigene schmale Implementierung in `app/models/scheduler/`, portiert aus ts-fsrs.
+
+Egal welche Variante: Kapsle sie hinter einem eigenen Interface (`Scheduler.next(item_state, rating, now)` →
+neuer Zustand, `Scheduler.preview(item_state, now)` → Fälligkeit je Rating). Schreib **Golden Tests** mit
+festen Zeitpunkten, die Stabilität, Schwierigkeit und Fälligkeit über eine Review-Folge festhalten. Die Referenzwerte
+erzeugst du mit dem Prototyp oder direkt mit ts-fsrs (Fuzz dafür aus).
+
+### MCP
+
+Nimm das offizielle Gem `mcp` (modelcontextprotocol/ruby-sdk, ≥ 1.0). Binde es über einen **Controller** ein
+(nicht per `mount`), damit Auth und `server_context: { user: }` pro Request sauber gesetzt sind. Zustandslos,
+nur POST, JSON-Antworten. Lies die Rails-Doku des SDK und das Beispiel in `examples/rails`.
+
+## Datenmodell
+
+Alle fachlichen Daten sind strikt nach `user` gescoped. Kein Query ohne `Current.user`.
+
+```
+users              email_address, password_digest            (Generator)
+sessions           user_id, ip_address, user_agent           (Generator)
+api_tokens         user_id, name, token_digest, last_used_at, created_at
+                   – Token wird nur einmal im Klartext angezeigt, gespeichert wird ein SHA256-Digest
+
+cards              user_id, kind (vocab|cloze), es, de, hint, notes, suspended (bool), timestamps
+tags               user_id, name (normalisiert: lowercase, Leerzeichen → "-"), unique [user_id, name]
+card_tags          card_id, tag_id
+review_items       card_id, direction (es_de|de_es|cloze), due, stability, difficulty, elapsed_days,
+                   scheduled_days, learning_steps, reps, lapses, state, last_review_at,
+                   unique [card_id, direction], index on due
+review_logs        review_item_id, rating (1–4), answer, result (correct|accent|article|typo|wrong|skipped), reviewed_at
+study_sessions     user_id, mode, filter (json: tags, directions), queue (json: Array<review_item_id>),
+                   position, requeue_counts (json), finished_at
+```
+
+Regeln, die aus dem Prototyp übernommen werden:
+- **Art automatisch erkennen:** Enthält `es` `{{…}}`, ist es ein Lückentext, sonst eine Vokabel.
+- **Formate:** Vokabel `es`/`de` mit Alternativen, getrennt durch `;` (`el coche; el carro`). Lückentext `Ella {{es}} de Alemania y {{está}} en Madrid.`,
+  Alternativen in der Lücke mit `|`. Bei Lückentexten ist `de` die Satzübersetzung.
+- **Review-Items:** Eine Vokabel bekommt `de_es` und `es_de` (pro Karte abwählbar), ein Lückentext genau ein `cloze`. Wechselt die
+  Art bei einer Bearbeitung, werden die Items angepasst.
+- **Duplikate:** Eine Karte gilt als Duplikat, wenn eine `;`-Alternative der neuen Karte mit einer Alternative einer bestehenden
+  Karte übereinstimmt (case-insensitive). Beim Import werden Duplikate übersprungen und gemeldet.
+- `hint` ist beim Fragen sichtbar, `notes` erst nach dem Antworten.
+
+## Funktionen
+
+### Üben
+- **Startseite:** drei Kacheln (fällig / neu / heute geübt) und ein Primär-Button: „Fällige üben · N“, sonst „Neue
+  lernen · ≤10“, sonst ein ruhiger Text („Nichts fällig. Üb frei, wenn du Lust hast – oder lass es.“).
+- **Frei üben:** Modus (Zufällig / Schwache / Neue / Fällige), Richtungen (DE→ES, ES→DE, Lückentext), Tags
+  (Mehrfachauswahl, alle gewählten müssen passen), Anzahl (10/20/50). Die letzte Auswahl wird pro Nutzer gespeichert.
+- **Auswahl der Items** wie in `session()` im Prototyp: beim Modus *Fällig* zuerst die fälligen Nicht-Neuen, mit neuen
+  Karten auffüllen (max. 10); *Schwache* sortiert nach lapses desc, difficulty desc, stability asc; dann mischen und die beiden Richtungen
+  derselben Karte nicht direkt hintereinander.
+- **StudySession** wird serverseitig gespeichert und überlebt einen Reload. Bei „Nochmal“ kommt das Item 4 Positionen
+  später erneut dran, höchstens 2× pro Session.
+- **Ablauf pro Karte (Turbo Frame):**
+  1. *Fragen:* Richtungslabel, Tags, ✎-Button. Prompt (bei mehreren Alternativen mit „ · “ verbunden), Hinweis,
+     Eingabefeld bzw. Inline-Lücken (Breite passend zur Lösung), bei Lückentexten die Übersetzung.
+     Auf Desktop eine Akzent-Leiste (á é í ó ú ñ ü ¿ ¡), auf Touch-Geräten ausgeblendet. Buttons: Weiß nicht / Aufdecken /
+     Prüfen ↵.
+  2. *Prüfen* passiert **clientseitig** (Stimulus, `check.js` als ES-Modul portiert), damit es sofort reagiert.
+  3. *Auflösung:* Badge (Richtig / Fast – Akzent fehlt / Fast – Artikel / Fast – Tippfehler / Leider falsch /
+     Aufgedeckt), Lösung, die eigene falsche Antwort durchgestrichen. Bei Lückentexten der Satz mit richtigen (grün) bzw.
+     korrigierten Lücken. Danach Notiz, vier Rating-Buttons mit Intervall-Vorschau (serverseitig vorberechnet, als
+     data-Attribute eingebettet) und dem Vorschlag hervorgehoben. „Stimmt doch – als richtig werten“ → Gut.
+     Enter übernimmt den Vorschlag, 1–4 setzt direkt.
+  4. Das Rating geht per Turbo an den Server, der antwortet mit der nächsten Karte im Frame.
+- **Ende:** „x / y gut“ und die Liste der Karten, die gehakt haben, dazu „Übersicht“ und „Weiter üben“.
+- **✎ in der Session:** Modal zum Bearbeiten (alle Felder, Tags, Richtungen) mit Pausieren und Löschen (zweistufig,
+  kein `confirm()`). Danach geht es mit der aktualisierten Karte weiter, eine pausierte oder gelöschte Karte fliegt aus der Queue.
+
+### Antwortprüfung
+`reference/prototype/public/check.js` 1:1 portieren, inklusive dieser Regeln: Normalisierung (lowercase, NFC,
+Satzzeichen ¿?¡!.,;: entfernen, Whitespace zusammenfassen), Varianten mit und ohne Klammerinhalt (`(sich) freuen`),
+Artikel-Toleranz (es: el/la/los/las/un/una/unos/unas, de: der/die/das/den/dem/ein/eine/einen). Mit Deutsch als
+Zielsprache gilt ein fehlender Artikel als **richtig**. Tippfehler: Levenshtein ≤1 ab 4 Zeichen, ≤2 ab 8 Zeichen
+(ohne Akzente). Bei Lückentexten zählt das schlechteste Ergebnis der Lücken. Diese Fälle als System- oder JS-Test
+abdecken:
+
+| Eingabe | Erwartet | Ergebnis |
+|---|---|---|
+| `carro` | `el coche; el carro` | article |
+| `la coche` | `el coche` | article |
+| `el cafe` | `el café` | accent |
+| `Auto` | `das Auto` (Ziel de) | correct |
+| `freuen` | `(sich) freuen` | correct |
+| `hermnos` | `hermanos` | typo |
+| `¿Cómo estás?` | `cómo estás` | correct |
+| `esta` | Lücke `está` | accent |
+
+### Karten verwalten
+- Liste mit Suche (es/de/notes), Tag-Filter und Pagination (Turbo). Lückentexte werden mit unterstrichener Lösung
+  dargestellt, pausierte Karten ausgegraut. Ein Klick öffnet das Bearbeiten-Modal.
+- **Schnell-Import:** Textarea, eine Karte pro Zeile `spanisch = deutsch | hinweis` (nur das erste `=` trennt,
+  `" | "` mit Leerzeichen trennt den Hinweis ab, Zeilen mit `#` sind Kommentare). Tags gelten für alle Zeilen. Live-Vorschau
+  (Stimulus), die zeigt, ob eine Zeile Vokabel, Lückentext oder fehlerhaft ist. Ergebnis: „N angelegt, M Duplikate übersprungen: …“.
+- Export und Import des gesamten Bestands als JSON (Karten mit Tags, ohne Lernstand oder optional mit).
+
+### Konten
+- Login und Logout sowie Passwort-Reset aus dem Generator.
+- **Registrierung:** ein eigener Controller. Sie ist nur offen, wenn `REGISTRATION_OPEN=true` gesetzt ist, sonst nur per Einladungslink
+  (`invitations`: Token, Ablauf, verbraucht). Einladungen legt ein Admin an (`users.admin` boolean, der erste User wird
+  Admin).
+- **Einstellungen:** API-Tokens anlegen und widerrufen (Name, zuletzt benutzt). Dort steht auch die fertige MCP-URL zum Kopieren und das
+  fertige `claude mcp add …`-Kommando.
+
+### MCP-Server (`/mcp`)
+Die Tools werden mit Beschreibungen und Schemas **wie im Prototyp** (`server/mcp.ts`) übernommen, Feldbeschreibungen inklusive. Die sind für Claude
+wichtig. Alle Tools arbeiten nur auf den Daten des Token-Besitzers.
+
+- `add_cards(cards[])`, max. 200, Duplikate überspringen und melden
+- `search_cards(q?, tags?, kind?, limit?)`
+- `list_tags()`, inklusive Statistik (fällig / neu / heute)
+- `get_weak_cards(limit?, tags?)`, inklusive der letzten 3 falschen Antworten pro Item
+- `update_card(id, …)` und `delete_card(id)`
+
+Server-Instructions wie im Prototyp (Lernender ist Deutsch-Muttersprachler auf A1, vorhandene Tags wiederverwenden,
+für Verben lieber Lückentexte, kurze Sätze auf A1-Niveau).
+
+**Auth:**
+- `Authorization: Bearer <api_token>` auf `POST /mcp` (für Claude Code)
+- `POST /mcp/t/<api_token>` als geheime URL (für claude.ai-Custom-Connectors ohne OAuth). Den Pfad im Logging filtern
+  (`filter_parameters`, Request-Logging), damit das Token nicht in Logs landet.
+- Später (eigener Meilenstein): OAuth 2.1 mit Dynamic Client Registration (z.B. Doorkeeper), damit sich claude.ai
+  sauber verbinden kann.
+
+### PWA
+Rails 8 bringt `app/views/pwa/manifest.json.erb` und `service-worker.js` mit. Manifest und Icons aus dem Prototyp übernehmen.
+Der Service Worker cacht nur Assets und die App-Shell. HTML-Seiten und Reviews laufen immer gegen den Server.
+
+## Nicht-funktional
+- Alle Controller-Actions über `Current.user` gescoped. Ein Test belegt, dass User A keine Karten von User B sieht
+  oder ändern kann (Web und MCP).
+- Rate-Limit (Rails 8 `rate_limit`) auf Login, Registrierung und MCP.
+- Performance: Review-Antwort (Rating → nächste Karte) unter 100 ms lokal. Indizes auf `review_items.due` und
+  `cards.user_id`.
+- Seeds: ein Demo-User mit etwa 15 Karten (Vokabeln aus A1-Lektion 1–2, mehrere Lückentexte zu ser/estar und tener).
+
+## Meilensteine
+
+Jeden Meilenstein mit grünen Tests abschließen und committen. Danach kurz zusammenfassen, was fertig ist und was offen bleibt.
+
+1. **Gerüst:** `rails new` (sqlite, importmap, propshaft, ohne Tailwind), Auth-Generator, Registrierung mit Gate,
+   Layout und portiertes CSS, Kamal-Config-Skelett.
+2. **Domäne:** Modelle, Validierungen, Kind-Erkennung, Duplikatlogik, Tag-Normalisierung, FSRS-Entscheidung und
+   Scheduler-Wrapper mit Golden Tests.
+3. **Üben:** Startseite, Frei-üben-Formular, StudySession, Review-Frame, Stimulus für Prüfung und Tastatur, Requeue,
+   Ende-Screen. System-Tests für einen kompletten Durchlauf mit Lückentext.
+4. **Verwalten:** Liste und Suche, Bearbeiten-Modal (auch aus der Session), Schnell-Import mit Vorschau, JSON-Export und -Import.
+5. **MCP:** API-Tokens, `/mcp` mit beiden Auth-Varianten, alle Tools, Request-Tests für jedes Tool und für die User-Isolation.
+6. **PWA und Deployment:** Manifest, Icons, Service Worker, Kamal-Deploy mit SQLite-Volume, Backup-Hinweis
+   (Litestream oder Cronjob mit `sqlite3 .backup`).
+7. *(optional)* OAuth für MCP, TTS-Button (Web Speech API `es-ES`), Konjugations-Karten, Offline-Reviews.
+
+## Definition of Done (pro Feature)
+- Läuft auf einem 390 px breiten Viewport mit einer Hand bedienbar.
+- Funktioniert mit der Tastatur (Enter, 1–4).
+- Tests decken Happy Path und die User-Isolation ab.
+- Keine Konsolenfehler.

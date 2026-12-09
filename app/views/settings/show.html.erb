@@ -1,0 +1,9 @@
+<% content_for :title, "Einstellungen · Tranqui" %>
+<section class="card">
+  <h1>Einstellungen</h1>
+  <p class="muted">Angemeldet als <%= Current.user.email_address %></p>
+  <div class="actions start">
+    <% if Current.user.admin? %><%= link_to "Einladungen", invitations_path, class: "button" %><% end %>
+    <%= button_to "Abmelden", session_path, method: :delete, class: "ghost" %>
+  </div>
+</section>

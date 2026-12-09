@@ -1,0 +1,41 @@
+de:
+  date:
+    formats:
+      default: "%d.%m.%Y"
+      short: "%-d. %b"
+    abbr_month_names: [~, Jan, Feb, Mär, Apr, Mai, Jun, Jul, Aug, Sep, Okt, Nov, Dez]
+    month_names: [~, Januar, Februar, März, April, Mai, Juni, Juli, August, September, Oktober, November, Dezember]
+    abbr_day_names: [So, Mo, Di, Mi, Do, Fr, Sa]
+    day_names: [Sonntag, Montag, Dienstag, Mittwoch, Donnerstag, Freitag, Samstag]
+    order: [day, month, year]
+  time:
+    formats:
+      default: "%d.%m.%Y %H:%M"
+      short: "%-d. %b %H:%M"
+    am: vormittags
+    pm: nachmittags
+  datetime:
+    distance_in_words:
+      about_x_hours: { one: etwa eine Stunde, other: "etwa %{count} Stunden" }
+      x_minutes: { one: eine Minute, other: "%{count} Minuten" }
+      x_days: { one: einen Tag, other: "%{count} Tage" }
+  number:
+    format: { separator: ",", delimiter: ".", precision: 3 }
+  activerecord:
+    attributes:
+      user:
+        email_address: E-Mail
+        password: Passwort
+        password_confirmation: Passwort-Wiederholung
+  errors:
+    format: "%{attribute} %{message}"
+    messages:
+      blank: muss ausgefüllt werden
+      confirmation: stimmt nicht mit %{attribute} überein
+      invalid: ist nicht gültig
+      taken: ist bereits vergeben
+      too_short: ist zu kurz (mindestens %{count} Zeichen)
+      too_long: ist zu lang (höchstens %{count} Zeichen)
+      inclusion: ist kein gültiger Wert
+      required: muss vorhanden sein
+      password_too_long: ist zu lang

@@ -1,0 +1,31 @@
+# Decisions
+
+## 1. FSRS: fsrs-rs via `nagori-fsrs`, scheduling policy in `app/models/scheduler/`
+
+The memory model (stability, difficulty, interval per rating) comes from fsrs-rs, the FSRS reference implementation that Anki uses, through the `nagori-fsrs` bindings (FSRS-6, default weights, retention 0.9).
+fsrs-rs leaves scheduling policy to the caller. `Scheduler::Review` adds it, following ts-fsrs 5.x as used by the prototype:
+
+- Learning steps 1m/10m, relearning 10m; Hard in learning waits the mean of the first two steps (6 min).
+- Intervals rounded to whole days, 1 to 36500; Hard ≤ Good < Easy.
+- Fuzz with the ts-fsrs ranges, using Ruby's `Random` seeded per review, so the preview equals the stored result.
+- Intervals are calendar days in `Time.zone`, so the time of day stays the same across DST.
+
+Checked before adoption: nagori matches ts-fsrs 5.4.2 for stability and difficulty to f32 precision (worst relative error 4e-6 over 3,296 review steps × 4 ratings).
+`test/models/scheduler_test.rb` replays golden sequences from ts-fsrs with fuzz off. Regenerate with `test/fixtures/files/fsrs/generate.mjs`.
+
+Rejected:
+- `fsrs_ruby` 1.0.0 (port of ts-fsrs): schedules Easy on the same day as Good, unclear maintenance.
+- `fsrs` (rb-fsrs) 0.9.2: implements FSRS-4.
+- Own port of ts-fsrs: correct, but the FSRS math is then ours to maintain.
+
+Risk: `nagori-fsrs` is a 0.1 native gem with one maintainer. The app only uses `Scheduler.next` and `Scheduler.preview`, so a replacement stays local to `app/models/scheduler/`.
+
+## 2. Registration bootstrap
+
+Registration needs `REGISTRATION_OPEN=true` or a valid invitation. The first user ever created becomes admin.
+For a fresh server: deploy with `REGISTRATION_OPEN=true`, sign up, set it back to `false`, then invite others from Einstellungen → Einladungen.
+Invitations are valid for 14 days and for one account.
+
+## 3. Time zone
+
+`config.time_zone = "Europe/Berlin"`. "Heute geübt" counts reviews since local midnight in that zone, as the prototype does with the server's local time.

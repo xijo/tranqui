@@ -1,0 +1,11 @@
+<% content_for :title, "Passwort vergessen · Tranqui" %>
+<section class="card narrow">
+  <h1>Passwort vergessen?</h1>
+  <p class="muted">Wir schicken dir einen Link zum Zurücksetzen.</p>
+  <%= form_with url: passwords_path, class: "stack" do |form| %>
+    <%= form.label :email_address, "E-Mail", class: "lbl" %>
+    <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", value: params[:email_address] %>
+    <%= form.button "Link schicken", class: "primary" %>
+  <% end %>
+  <p class="muted small links"><%= link_to "Zurück zur Anmeldung", new_session_path %></p>
+</section>

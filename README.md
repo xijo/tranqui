@@ -1,0 +1,20 @@
+# Tranqui
+
+Spanish vocabulary trainer for German speakers. Rails 8, SQLite, Hotwire. Spec: `docs/SPEC.md`, decisions: `docs/DECISIONS.md`.
+The Node prototype in `reference/prototype/` is the functional reference.
+
+## Development
+
+```bash
+bin/setup          # installs gems, prepares the database
+bin/dev            # http://localhost:3000
+REGISTRATION_OPEN=true bin/dev   # allow sign-up without invitation
+```
+
+## Tests
+
+```bash
+bin/rails test
+bin/rails test:system
+bin/rubocop
+```
