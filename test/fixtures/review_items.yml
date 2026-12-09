@@ -1,0 +1,19 @@
+coche_de_es:
+  card: coche
+  direction: de_es
+  due: <%= 1.hour.ago.to_fs(:db) %>
+
+coche_es_de:
+  card: coche
+  direction: es_de
+  due: <%= 1.hour.ago.to_fs(:db) %>
+
+ser_estar_cloze:
+  card: ser_estar
+  direction: cloze
+  due: <%= 1.hour.ago.to_fs(:db) %>
+
+perro_two_de_es:
+  card: perro_two
+  direction: de_es
+  due: <%= 1.hour.ago.to_fs(:db) %>

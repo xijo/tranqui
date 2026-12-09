@@ -1,0 +1,67 @@
+class Card < ApplicationRecord
+  CLOZE_PATTERN = /\{\{.+?\}\}/
+  VOCAB_DIRECTIONS = %w[de_es es_de].freeze
+
+  belongs_to :user
+  has_many :card_tags, dependent: :delete_all
+  has_many :tags, through: :card_tags
+  has_many :review_items, dependent: :destroy
+
+  enum :kind, { vocab: "vocab", cloze: "cloze" }, validate: true
+
+  normalizes :es, :de, with: ->(value) { value.strip }
+  normalizes :hint, :notes, with: ->(value) { value.strip.presence }
+
+  before_validation -> { self.kind = self.class.detect_kind(es) }
+  validates :es, :de, presence: true
+  validate -> { errors.add(:directions, "braucht mindestens eine Richtung") if directions.empty? }, if: :vocab?
+  before_save :assign_tags, if: -> { @tag_names }
+  after_save :sync_review_items
+
+  scope :active, -> { where(suspended: false) }
+  scope :tagged_with_all, ->(names) {
+    names = Array(names).map { Tag.normalize(it) }.compact_blank.uniq
+    names.empty? ? all : where(id: CardTag.joins(:tag).where(tags: { name: names }).group(:card_id).having("COUNT(*) = ?", names.size).select(:card_id))
+  }
+
+  def self.detect_kind(es)
+    es.to_s.match?(CLOZE_PATTERN) ? "cloze" : "vocab"
+  end
+
+  # "el coche; el carro" -> ["el coche", "el carro"]
+  def self.alternatives(text)
+    text.to_s.split(";").map { it.strip.downcase }.compact_blank
+  end
+
+  # Vocab directions to quiz. Defaults to both, also when a cloze becomes a vocab card.
+  def directions
+    @directions || (review_items.map(&:direction) & VOCAB_DIRECTIONS).presence || VOCAB_DIRECTIONS.dup
+  end
+
+  def directions=(values)
+    @directions = Array(values).map(&:to_s) & VOCAB_DIRECTIONS
+  end
+
+  def tag_names
+    @tag_names || tags.map(&:name).sort
+  end
+
+  # Accepts an array or a whitespace/comma separated string.
+  def tag_names=(value)
+    names = value.is_a?(String) ? value.split(/[\s,]+/) : Array(value)
+    @tag_names = names.map { Tag.normalize(it) }.compact_blank.uniq
+  end
+
+  private
+    def assign_tags
+      self.tags = @tag_names.map { user.tags.find_or_create_by!(name: it) }
+    end
+
+    def sync_review_items
+      wanted = cloze? ? %w[cloze] : directions
+      review_items.where.not(direction: wanted).destroy_all
+      (wanted - review_items.pluck(:direction)).each { review_items.create!(direction: it) }
+      review_items.reset
+      @directions = nil
+    end
+end

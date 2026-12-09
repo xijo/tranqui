@@ -10,7 +10,27 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_09_103050) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_110212) do
+  create_table "card_tags", force: :cascade do |t|
+    t.integer "card_id", null: false
+    t.integer "tag_id", null: false
+    t.index ["card_id", "tag_id"], name: "index_card_tags_on_card_id_and_tag_id", unique: true
+    t.index ["tag_id"], name: "index_card_tags_on_tag_id"
+  end
+
+  create_table "cards", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "kind", null: false
+    t.text "es", null: false
+    t.text "de", null: false
+    t.string "hint"
+    t.text "notes"
+    t.boolean "suspended", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_cards_on_user_id"
+  end
+
   create_table "invitations", force: :cascade do |t|
     t.string "token", null: false
     t.datetime "expires_at", null: false
@@ -24,6 +44,35 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_103050) do
     t.index ["used_by_id"], name: "index_invitations_on_used_by_id"
   end
 
+  create_table "review_items", force: :cascade do |t|
+    t.integer "card_id", null: false
+    t.string "direction", null: false
+    t.datetime "due", null: false
+    t.float "stability", default: 0.0, null: false
+    t.float "difficulty", default: 0.0, null: false
+    t.integer "elapsed_days", default: 0, null: false
+    t.integer "scheduled_days", default: 0, null: false
+    t.integer "learning_steps", default: 0, null: false
+    t.integer "reps", default: 0, null: false
+    t.integer "lapses", default: 0, null: false
+    t.integer "state", default: 0, null: false
+    t.datetime "last_review_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["card_id", "direction"], name: "index_review_items_on_card_id_and_direction", unique: true
+    t.index ["due"], name: "index_review_items_on_due"
+  end
+
+  create_table "review_logs", force: :cascade do |t|
+    t.integer "review_item_id", null: false
+    t.integer "rating", null: false
+    t.string "answer"
+    t.string "result"
+    t.datetime "reviewed_at", null: false
+    t.index ["review_item_id"], name: "index_review_logs_on_review_item_id"
+    t.index ["reviewed_at"], name: "index_review_logs_on_reviewed_at"
+  end
+
   create_table "sessions", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "ip_address"
@@ -31,6 +80,27 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_103050) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["user_id"], name: "index_sessions_on_user_id"
+  end
+
+  create_table "study_sessions", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "mode", null: false
+    t.json "filter", default: {}, null: false
+    t.json "queue", default: [], null: false
+    t.integer "position", default: 0, null: false
+    t.json "requeue_counts", default: {}, null: false
+    t.datetime "finished_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_study_sessions_on_user_id"
+  end
+
+  create_table "tags", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "name", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "name"], name: "index_tags_on_user_id_and_name", unique: true
   end
 
   create_table "users", force: :cascade do |t|
@@ -42,7 +112,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_103050) do
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end
 
+  add_foreign_key "card_tags", "cards", on_delete: :cascade
+  add_foreign_key "card_tags", "tags", on_delete: :cascade
+  add_foreign_key "cards", "users", on_delete: :cascade
   add_foreign_key "invitations", "users", column: "created_by_id"
   add_foreign_key "invitations", "users", column: "used_by_id"
+  add_foreign_key "review_items", "cards", on_delete: :cascade
+  add_foreign_key "review_logs", "review_items", on_delete: :cascade
   add_foreign_key "sessions", "users"
+  add_foreign_key "study_sessions", "users", on_delete: :cascade
+  add_foreign_key "tags", "users", on_delete: :cascade
 end

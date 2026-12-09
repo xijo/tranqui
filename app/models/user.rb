@@ -2,6 +2,10 @@ class User < ApplicationRecord
   has_secure_password
   has_many :sessions, dependent: :destroy
   has_many :invitations, foreign_key: :created_by_id, dependent: :destroy, inverse_of: :created_by
+  has_many :cards, dependent: :destroy
+  has_many :tags, dependent: :destroy
+  has_many :review_items, through: :cards
+  has_many :study_sessions, dependent: :destroy
 
   normalizes :email_address, with: ->(e) { e.strip.downcase }
 

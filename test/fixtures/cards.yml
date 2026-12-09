@@ -1,0 +1,17 @@
+coche:
+  user: one
+  kind: vocab
+  es: el coche; el carro
+  de: das Auto
+
+ser_estar:
+  user: one
+  kind: cloze
+  es: "Ella {{es}} de Alemania y {{está}} en Madrid."
+  de: Sie ist aus Deutschland und ist in Madrid.
+
+perro_two:
+  user: two
+  kind: vocab
+  es: el perro
+  de: der Hund
