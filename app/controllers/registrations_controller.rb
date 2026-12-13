@@ -11,12 +11,10 @@ class RegistrationsController < ApplicationController
   end
 
   def create
-    @user = User.new(params.expect(user: [ :email_address, :password, :password_confirmation ]))
-    saved = User.transaction do
-      @user.save && (@invitation.nil? || @invitation.redeem!(@user))
-    end
+    result = RegisterUser.call(params: params.expect(user: [ :email_address, :password, :password_confirmation ]), invitation: @invitation)
+    @user = result.user
 
-    if saved
+    if result.success?
       start_new_session_for @user
       redirect_to root_path, notice: "Willkommen bei Tranqui!"
     else

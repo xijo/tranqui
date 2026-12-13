@@ -1,9 +1,17 @@
 <% content_for :title, "Einstellungen · Tranqui" %>
-<section class="card">
-  <h1>Einstellungen</h1>
-  <p class="muted">Angemeldet als <%= Current.user.email_address %></p>
-  <div class="actions start">
-    <% if Current.user.admin? %><%= link_to "Einladungen", invitations_path, class: "button" %><% end %>
-    <%= button_to "Abmelden", session_path, method: :delete, class: "ghost" %>
+<section class="card border border-base-300 bg-base-100">
+  <div class="card-body gap-4">
+    <h1 class="card-title text-2xl">Einstellungen</h1>
+    <p class="text-base-content/70">Angemeldet als <%= Current.user.email_address %></p>
+    <div class="flex flex-wrap gap-2">
+      <% if Current.user.admin? %>
+        <%= link_to invitations_path, class: "btn" do %><%= icon :invitation, size: 5 %> Einladungen<% end %>
+      <% end %>
+      <%= button_to session_path, method: :delete, class: "btn btn-ghost" do %><%= icon :sign_out, size: 5 %> Abmelden<% end %>
+    </div>
   </div>
 </section>
+<p class="mt-6 text-center text-xs text-base-content/60">
+  Icons: <%= link_to "OpenMoji", "https://openmoji.org", class: "link" %>,
+  <%= link_to "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0/", class: "link" %>
+</p>

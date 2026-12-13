@@ -1,15 +1,14 @@
 <% content_for :title, "Anmelden · Tranqui" %>
-<section class="card narrow">
-  <h1>Anmelden</h1>
-  <%= form_with url: session_path, class: "stack" do |form| %>
-    <%= form.label :email_address, "E-Mail", class: "lbl" %>
-    <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", value: params[:email_address] %>
-    <%= form.label :password, "Passwort", class: "lbl" %>
-    <%= form.password_field :password, required: true, autocomplete: "current-password", maxlength: 72 %>
-    <%= form.button "Anmelden", class: "primary" %>
+<%= render layout: "shared/auth_card", locals: { title: "Anmelden", icon_name: :welcome } do %>
+  <%= form_with url: session_path, class: "fieldset gap-1" do |form| %>
+    <%= form.label :email_address, "E-Mail", class: "fieldset-legend" %>
+    <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", value: params[:email_address], class: "input w-full" %>
+    <%= form.label :password, "Passwort", class: "fieldset-legend" %>
+    <%= form.password_field :password, required: true, autocomplete: "current-password", maxlength: 72, class: "input w-full" %>
+    <%= form.button "Anmelden", class: "btn btn-primary mt-4" %>
   <% end %>
-  <p class="muted small links">
-    <%= link_to "Passwort vergessen?", new_password_path %>
-    <% if Registration.open? %> · <%= link_to "Konto anlegen", new_registration_path %><% end %>
+  <p class="text-sm text-base-content/70">
+    <%= link_to "Passwort vergessen?", new_password_path, class: "link" %>
+    <% if Registration.open? %> · <%= link_to "Konto anlegen", new_registration_path, class: "link" %><% end %>
   </p>
-</section>
+<% end %>

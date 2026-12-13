@@ -1,11 +1,10 @@
 <% content_for :title, "Neues Passwort · Tranqui" %>
-<section class="card narrow">
-  <h1>Neues Passwort</h1>
-  <%= form_with url: password_path(params[:token]), method: :put, class: "stack" do |form| %>
-    <%= form.label :password, "Neues Passwort", class: "lbl" %>
-    <%= form.password_field :password, required: true, autocomplete: "new-password", maxlength: 72, minlength: 8 %>
-    <%= form.label :password_confirmation, "Wiederholen", class: "lbl" %>
-    <%= form.password_field :password_confirmation, required: true, autocomplete: "new-password", maxlength: 72 %>
-    <%= form.button "Speichern", class: "primary" %>
+<%= render layout: "shared/auth_card", locals: { title: "Neues Passwort", icon_name: :password } do %>
+  <%= form_with url: password_path(params[:token]), method: :put, class: "fieldset gap-1" do |form| %>
+    <%= form.label :password, "Neues Passwort", class: "fieldset-legend" %>
+    <%= form.password_field :password, required: true, autocomplete: "new-password", maxlength: 72, minlength: 8, class: "input w-full" %>
+    <%= form.label :password_confirmation, "Wiederholen", class: "fieldset-legend" %>
+    <%= form.password_field :password_confirmation, required: true, autocomplete: "new-password", maxlength: 72, class: "input w-full" %>
+    <%= form.button "Speichern", class: "btn btn-primary mt-4" %>
   <% end %>
-</section>
+<% end %>

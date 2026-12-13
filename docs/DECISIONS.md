@@ -29,3 +29,25 @@ Invitations are valid for 14 days and for one account.
 ## 3. Time zone
 
 `config.time_zone = "Europe/Berlin"`. "Heute geübt" counts reviews since local midnight in that zone, as the prototype does with the server's local time.
+
+## 4. UI: Tailwind 4 with daisyUI 5, OpenMoji icons
+
+This replaces the prototype CSS. The prototype look was never a deliberate choice.
+`tailwindcss-rails` runs the standalone Tailwind binary, so the app keeps its Node-free build.
+daisyUI 5.8.3 is vendored as `app/assets/tailwind/daisyui.mjs` and `daisyui-theme.mjs` and loaded with `@plugin`.
+The themes `tranqui` and `tranqui-dark` live in `app/assets/tailwind/application.css`. The dark theme follows `prefers-color-scheme`.
+
+Icons are OpenMoji 17.0.0 color SVGs in `app/assets/images/openmoji/`, rendered by `icon(:name)`. Only used icons are vendored.
+OpenMoji is CC BY-SA 4.0. The settings page carries the attribution.
+
+## 5. Service layer: interactors
+
+Multi-step operations live in `app/interactors/` and use the `interactor` gem (3.2): `ImportCards`, `RegisterUser`.
+Each class documents its context inputs and outputs in a header comment and calls `context.fail!` on failure.
+Domain rules stay in models: validations, kind detection, scheduling (`Scheduler`), duplicate lookup (`Card::DuplicateFinder`).
+
+## 6. Tests: RSpec with FactoryBot
+
+All tests are RSpec specs in `spec/`. Test data comes from factories in `spec/factories/`.
+The FSRS golden file moved to `spec/fixtures/files/fsrs/`.
+`spec/support/capybara_chrome_reset.rb` works around a Capybara 3.40 reset error with Chrome 159.

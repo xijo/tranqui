@@ -11,9 +11,9 @@ export default class extends Controller {
     const button = event.currentTarget
     try {
       await navigator.clipboard.writeText(this.sourceTarget.value)
-      const label = button.textContent
+      const original = button.innerHTML
       button.textContent = "Kopiert ✓"
-      setTimeout(() => (button.textContent = label), 1500)
+      setTimeout(() => (button.innerHTML = original), 1500)
     } catch {
       this.select()
     }

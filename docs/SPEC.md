@@ -3,7 +3,7 @@
 Ziel: Den Node-Prototyp (`reference/prototype/`) als ordentliche Rails-App neu bauen. Dazu kommen
 Benutzerkonten, saubere Persistenz, Tests und Deployment auf einen eigenen Server. Fachlich und vom UX-Gefühl her
 ist der Prototyp die Referenz. **Lies ihn zuerst komplett** (`server/cards.ts`, `server/mcp.ts`, `public/app.js`,
-`public/check.js`, `public/style.css`).
+`public/check.js`).
 
 ## Produktprinzipien (nicht verhandelbar)
 
@@ -13,15 +13,16 @@ ist der Prototyp die Referenz. **Lies ihn zuerst komplett** (`server/cards.ts`, 
 3. **Eigene Inhalte, schnell rein.** Schnell-Import per Textzeilen und MCP-Tools für Claude.
 4. **Tolerant prüfen, ehrlich bewerten.** Ein fehlender Akzent, ein falscher Artikel oder ein Tippfehler zählt als „fast“ und
    führt zum Vorschlag *Schwer*. Der Nutzer kann immer übersteuern („Stimmt doch“, Tasten 1–4).
-5. **Ruhige, schnelle UI.** Mobile first, eine Hand, wenig Chrome. Optik wie im Prototyp (`style.css` übernehmen).
+5. **Ruhige, schnelle UI.** Mobile first, eine Hand, wenig Chrome.
 
 ## Stack
 
 - Rails 8.x, Ruby 3.4+, **SQLite** für alle Umgebungen (Solid Queue/Cache/Cable sind ok, wenn du sie brauchst)
-- Hotwire (Turbo + Stimulus), importmap, Propshaft. **Kein** Node-Build, **kein** Tailwind: `style.css` aus dem
-  Prototyp portieren
+- Hotwire (Turbo + Stimulus), importmap, Propshaft. **Kein** Node-Build
+- UI: Tailwind 4 (`tailwindcss-rails`, Standalone-Binary) mit daisyUI 5, Icons von OpenMoji
+- Service-Layer: Interactors (Gem `interactor`)
 - Auth: `bin/rails generate authentication` (Rails-8-Generator). Registrierung selbst ergänzen (siehe unten)
-- Tests: Minitest und System-Tests (Capybara, headless Chrome)
+- Tests: RSpec mit FactoryBot, System-Specs mit Capybara und headless Chrome
 - Deployment: Kamal 2 auf eigenen Server, SQLite in einem persistenten Volume (`storage/`)
 - UI-Sprache Deutsch, Code und Kommentare auf Englisch
 

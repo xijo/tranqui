@@ -30,3 +30,6 @@
 
 # Local Claude Code settings.
 /.claude/settings.local.json
+
+/app/assets/builds/*
+!/app/assets/builds/.keep

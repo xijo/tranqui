@@ -12,13 +12,18 @@ der funktionierende Node-Prototyp als Referenz liegt in `reference/prototype/` (
 
 ## Konventionen
 - Code und Kommentare auf Englisch, UI-Texte auf Deutsch (direkt in den Views, kein i18n nötig).
-- The Rails Way: Hotwire, Stimulus, schlanke Controller, Logik in Models und POROs (`app/models/...`).
+- The Rails Way: Hotwire, Stimulus, schlanke Controller. Domänenlogik in Models und POROs (`app/models/...`).
+- Service-Layer: Abläufe über mehrere Models oder mit Seiteneffekten sind Interactors in `app/interactors/` (Gem `interactor`),
+  benannt als Verb + Objekt (`ImportCards`, `RegisterUser`). Controller rufen sie mit `.call` auf und prüfen `success?`.
 - Jede Query auf fachliche Daten läuft über `Current.user` (`Current.user.cards…`), niemals `Card.find(params[:id])`.
-- Kein Node-Build, kein Tailwind. CSS liegt in `app/assets/stylesheets/` und basiert auf `reference/prototype/public/style.css`.
+- Kein Node-Build. CSS: Tailwind 4 über `tailwindcss-rails` (Standalone-Binary) mit daisyUI 5 als vendored Plugin,
+  Theme in `app/assets/tailwind/application.css`. daisyUI-Komponenten zuerst, Utility-Klassen für Layout.
+- Icons: OpenMoji über den Helper `icon(:name)`. Neue Icons als SVG nach `app/assets/images/openmoji/` und in `ApplicationHelper::ICONS`.
+- Tests: RSpec mit FactoryBot, keine Fixtures. Request-Specs für Controller, System-Specs für Abläufe im Browser.
 - Keine Streaks, Ziele, Badges oder Notifications einbauen, auch nicht „nur optional“ (siehe Produktprinzipien).
 
 ## Befehle
 - `bin/dev` für den Dev-Server
-- `bin/rails test` und `bin/rails test:system` für die Tests
+- `bin/rspec` für alle Specs, `bin/rspec spec/system` für die System-Specs
 - `bin/rubocop` für den Lint
 - `bin/rails db:seed` legt den Demo-User an (Zugangsdaten stehen in `db/seeds.rb`)

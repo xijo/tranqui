@@ -1,20 +1,21 @@
 <% content_for :title, "Konto anlegen · Tranqui" %>
-<section class="card narrow">
-  <h1>Konto anlegen</h1>
-  <%= form_with model: @user, url: registration_path, class: "stack" do |form| %>
+<%= render layout: "shared/auth_card", locals: { title: "Konto anlegen", icon_name: :welcome } do %>
+  <%= form_with model: @user, url: registration_path, class: "fieldset gap-1" do |form| %>
     <%= hidden_field_tag :invitation, @invitation.token if @invitation %>
     <% if @user.errors.any? %>
-      <ul class="errors" role="alert">
-        <% @user.errors.full_messages.each do |message| %><li><%= message %></li><% end %>
-      </ul>
+      <div class="alert alert-error alert-soft mb-2" role="alert">
+        <ul class="list-disc pl-4">
+          <% @user.errors.full_messages.each do |message| %><li><%= message %></li><% end %>
+        </ul>
+      </div>
     <% end %>
-    <%= form.label :email_address, "E-Mail", class: "lbl" %>
-    <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username" %>
-    <%= form.label :password, "Passwort", class: "lbl" %>
-    <%= form.password_field :password, required: true, autocomplete: "new-password", minlength: 8, maxlength: 72 %>
-    <%= form.label :password_confirmation, "Passwort wiederholen", class: "lbl" %>
-    <%= form.password_field :password_confirmation, required: true, autocomplete: "new-password", maxlength: 72 %>
-    <%= form.button "Konto anlegen", class: "primary" %>
+    <%= form.label :email_address, "E-Mail", class: "fieldset-legend" %>
+    <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", class: "input w-full" %>
+    <%= form.label :password, "Passwort", class: "fieldset-legend" %>
+    <%= form.password_field :password, required: true, autocomplete: "new-password", minlength: 8, maxlength: 72, class: "input w-full" %>
+    <%= form.label :password_confirmation, "Passwort wiederholen", class: "fieldset-legend" %>
+    <%= form.password_field :password_confirmation, required: true, autocomplete: "new-password", maxlength: 72, class: "input w-full" %>
+    <%= form.button "Konto anlegen", class: "btn btn-primary mt-4" %>
   <% end %>
-  <p class="muted small links"><%= link_to "Schon ein Konto? Anmelden", new_session_path %></p>
-</section>
+  <p class="text-sm"><%= link_to "Schon ein Konto? Anmelden", new_session_path, class: "link" %></p>
+<% end %>
