@@ -10,6 +10,7 @@ module ApplicationHelper
     copy: "1F4CB",
     delete: "1F5D1",
     calm: "1F60C",
+    logo: "1F1EA-1F1F8",
     password: "1F511",
     welcome: "1F44B",
     success: "2705",

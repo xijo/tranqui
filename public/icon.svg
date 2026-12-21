@@ -1,4 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#c8553d"/>
-  <text x="256" y="340" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="300" font-weight="700" fill="#fffdf9">ñ</text>
+  <clipPath id="r"><rect width="512" height="512" rx="112"/></clipPath>
+  <g clip-path="url(#r)">
+    <rect width="512" height="512" fill="#aa151b"/>
+    <rect y="128" width="512" height="256" fill="#f1bf00"/>
+  </g>
 </svg>
