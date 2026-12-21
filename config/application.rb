@@ -26,7 +26,7 @@ module Tranqui
     # Please, add to the `ignore` list any other `lib` subdirectories that do
     # not contain `.rb` files, or that should not be reloaded or eager loaded.
     # Common ones are `templates`, `generators`, or `middleware`, for example.
-    config.autoload_lib(ignore: %w[assets tasks])
+    config.autoload_lib(ignore: %w[assets middleware tasks])
 
     # Configuration for the application, engines, and railties goes here.
     #
@@ -36,6 +36,9 @@ module Tranqui
     config.time_zone = "Europe/Berlin"
     config.i18n.default_locale = :de
     config.i18n.available_locales = [ :de, :en ]
+
+    require_relative "../lib/middleware/mcp_token_path_filter"
+    config.middleware.insert_before Rails::Rack::Logger, McpTokenPathFilter
     # config.eager_load_paths << Rails.root.join("extras")
   end
 end

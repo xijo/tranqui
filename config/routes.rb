@@ -7,9 +7,14 @@ Rails.application.routes.draw do
   resources :cards, only: %i[ index edit update destroy ]
   resource :quick_import, only: %i[ new create ]
   resource :backup, only: %i[ show create ]
+  resources :api_tokens, only: %i[ create destroy ]
   resources :study_sessions, only: %i[ create show ] do
     resources :reviews, only: :create
   end
+
+  post "mcp" => "mcp#create"
+  post "mcp/t/:token" => "mcp#create", as: :mcp_secret
+  match "mcp(/t/:token)" => "mcp#method_not_allowed", via: %i[ get put patch delete ]
 
   get "up" => "rails/health#show", as: :rails_health_check
 

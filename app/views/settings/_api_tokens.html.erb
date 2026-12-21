@@ -1,0 +1,49 @@
+<%# api_token: the token just created (plain token visible) or the one that failed to save. %>
+<% created = api_token&.persisted? %>
+<section id="api_tokens" class="card mt-4 border border-base-300 bg-base-100">
+  <div class="card-body gap-4">
+    <h2 class="card-title">Claude (MCP)</h2>
+    <p class="text-sm text-base-content/70">
+      Mit einem API-Token kann Claude Karten anlegen, suchen und ändern und deine schwachen Karten sehen.
+    </p>
+
+    <% if created %>
+      <div class="alert alert-success alert-soft" role="status">
+        <%= icon :success, size: 5 %><span>Token „<%= api_token.name %>“ erstellt. Er wird nur jetzt angezeigt.</span>
+      </div>
+      <%= render "shared/copy_field", label: "Claude Code",
+            value: %(claude mcp add --transport http tranqui #{mcp_url} --header "Authorization: Bearer #{api_token.token}") %>
+      <%= render "shared/copy_field", label: "claude.ai (Connector-URL, geheim halten)", value: mcp_secret_url(token: api_token.token) %>
+    <% else %>
+      <%= render "shared/copy_field", label: "MCP-URL", value: mcp_url %>
+    <% end %>
+
+    <% if api_tokens.any? %>
+      <ul class="list -mx-4">
+        <% api_tokens.each do |token| %>
+          <li id="<%= dom_id(token) %>" class="list-row items-center">
+            <div class="list-col-grow min-w-0">
+              <p class="font-semibold"><%= token.name %></p>
+              <p class="text-xs text-base-content/60">
+                <%= token.last_used_at ? "zuletzt benutzt #{l token.last_used_at, format: :short}" : "noch nie benutzt" %>
+              </p>
+            </div>
+            <%= button_to "Widerrufen", api_token_path(token), method: :delete, class: "btn btn-ghost btn-sm text-error",
+                  data: { controller: "arm", action: "arm#confirm", arm_label_value: "Wirklich widerrufen?" } %>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+
+    <%= form_with model: ApiToken.new, url: api_tokens_path, class: "flex flex-col gap-1" do |form| %>
+      <% if api_token&.errors&.any? %>
+        <p class="text-sm text-error" role="alert"><%= api_token.errors.full_messages.to_sentence %></p>
+      <% end %>
+      <%= form.label :name, "Neuer Token", class: "fieldset-legend" %>
+      <div class="flex gap-2">
+        <%= form.text_field :name, placeholder: "z.B. Claude Code am Laptop", required: true, maxlength: 60, class: "input min-w-0 flex-1" %>
+        <%= form.button "Erzeugen", class: "btn" %>
+      </div>
+    <% end %>
+  </div>
+</section>

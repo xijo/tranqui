@@ -51,3 +51,16 @@ Domain rules stay in models: validations, kind detection, scheduling (`Scheduler
 All tests are RSpec specs in `spec/`: model, interactor, helper and request specs. Test data comes from factories in `spec/factories/`.
 The FSRS golden file moved to `spec/fixtures/files/fsrs/`.
 There are no browser specs. Client-side behaviour (answer check, keyboard) is checked by hand.
+
+## 7. MCP: controller, stateless transport, token in the secret URL
+
+`McpController` builds an `MCP::Server` (gem `mcp` 1.14) per request with `server_context: { user: }` and answers through
+`StreamableHTTPTransport` with `stateless: true` and `enable_json_response: true`. Tools live in `app/tools/` and query
+only `server_context[:user]`.
+The SDK's DNS rebinding check is off: it allows only loopback hosts, Rails host authorization covers the host, and the
+endpoint uses tokens, never cookies.
+
+API tokens look like `tq_<base58>`. The database stores only the SHA256 digest. `last_used_at` is written at most once a minute.
+
+For `/mcp/t/<token>`, the middleware `McpTokenPathFilter` moves the token into the Rack env before `Rails::Rack::Logger` runs.
+Rails logs `/mcp/t/[FILTERED]`. kamal-proxy logs request paths on its own; milestone 6 has to turn that off or filter it.

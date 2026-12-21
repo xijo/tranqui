@@ -33,6 +33,8 @@ de:
         hint: Hinweis
         notes: Notiz
         directions: Richtungen
+      api_token:
+        name: Name
   errors:
     format: "%{attribute} %{message}"
     messages:
