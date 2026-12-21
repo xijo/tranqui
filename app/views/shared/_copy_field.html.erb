@@ -1,8 +1,21 @@
-<div class="flex flex-col gap-1">
-  <span class="text-sm font-semibold"><%= label %></span>
-  <div class="join w-full" data-controller="clipboard">
-    <input type="text" readonly value="<%= value %>" aria-label="<%= label %>" class="input input-sm join-item w-full font-mono text-xs"
-           data-clipboard-target="source" data-action="focus->clipboard#select">
-    <button type="button" class="btn btn-sm join-item" data-action="clipboard#copy"><%= icon :copy, size: 5 %> Kopieren</button>
+<%# multiline: true shows the value in a textarea, e.g. for JSON. %>
+<% multiline = local_assigns[:multiline] %>
+<div class="flex flex-col gap-1" data-controller="clipboard">
+  <div class="flex items-center justify-between gap-2">
+    <span class="text-sm font-semibold"><%= label %></span>
+    <% if multiline %>
+      <button type="button" class="btn btn-xs" data-action="clipboard#copy"><%= icon :copy, size: 5 %> Kopieren</button>
+    <% end %>
   </div>
+  <% if multiline %>
+    <textarea readonly rows="<%= value.lines.size %>" aria-label="<%= label %>" spellcheck="false"
+              class="textarea textarea-sm w-full font-mono text-xs leading-snug" data-clipboard-target="source"
+              data-action="focus->clipboard#select"><%= value %></textarea>
+  <% else %>
+    <div class="join w-full">
+      <input type="text" readonly value="<%= value %>" aria-label="<%= label %>" class="input input-sm join-item w-full font-mono text-xs"
+             data-clipboard-target="source" data-action="focus->clipboard#select">
+      <button type="button" class="btn btn-sm join-item" data-action="clipboard#copy"><%= icon :copy, size: 5 %> Kopieren</button>
+    </div>
+  <% end %>
 </div>

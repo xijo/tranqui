@@ -11,8 +11,9 @@
       <div class="alert alert-success alert-soft" role="status">
         <%= icon :success, size: 5 %><span>Token „<%= api_token.name %>“ erstellt. Er wird nur jetzt angezeigt.</span>
       </div>
-      <%= render "shared/copy_field", label: "Claude Code",
-            value: %(claude mcp add --transport http tranqui #{mcp_url} --header "Authorization: Bearer #{api_token.token}") %>
+      <%= render "shared/copy_field", label: "Token", value: api_token.token %>
+      <%= render "shared/copy_field", label: "MCP-Konfiguration (z.B. .mcp.json für Claude Code)", multiline: true,
+            value: mcp_config_json(api_token.token) %>
       <%= render "shared/copy_field", label: "claude.ai (Connector-URL, geheim halten)", value: mcp_secret_url(token: api_token.token) %>
     <% else %>
       <%= render "shared/copy_field", label: "MCP-URL", value: mcp_url %>

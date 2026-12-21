@@ -138,8 +138,8 @@ Zielsprache gilt ein fehlender Artikel als **richtig**. Tippfehler: Levenshtein 
 - **Registrierung:** ein eigener Controller. Sie ist nur offen, wenn `REGISTRATION_OPEN=true` gesetzt ist, sonst nur per Einladungslink
   (`invitations`: Token, Ablauf, verbraucht). Einladungen legt ein Admin an (`users.admin` boolean, der erste User wird
   Admin).
-- **Einstellungen:** API-Tokens anlegen und widerrufen (Name, zuletzt benutzt). Dort steht auch die fertige MCP-URL zum Kopieren und das
-  fertige `claude mcp add …`-Kommando.
+- **Einstellungen:** API-Tokens anlegen und widerrufen (Name, zuletzt benutzt). Der Token wird nur beim Erzeugen angezeigt,
+  zusammen mit der fertigen MCP-Konfiguration als JSON (`mcpServers`-Format) und der geheimen URL für claude.ai.
 
 ### MCP-Server (`/mcp`)
 Die Tools werden mit Beschreibungen und Schemas **wie im Prototyp** (`server/mcp.ts`) übernommen, Feldbeschreibungen inklusive. Die sind für Claude

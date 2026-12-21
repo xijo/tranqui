@@ -5,16 +5,17 @@ RSpec.describe "API tokens" do
 
   before { sign_in_as user }
 
-  it "creates a token and shows it once with the MCP URL and the claude mcp add command" do
+  it "creates a token and shows it once with the MCP config JSON and the secret URL" do
     post api_tokens_path, params: { api_token: { name: "Laptop" } }, headers: { "Accept" => "text/vnd.turbo-stream.html" }
 
     api_token = user.api_tokens.sole
-    values = Nokogiri::HTML(response.body).css("input[readonly]").map { it["value"] }
-    plain = values.first[/Bearer (tq_\w+)/, 1]
-    expect(values).to eq([
-      %(claude mcp add --transport http tranqui http://www.example.com/mcp --header "Authorization: Bearer #{plain}"),
-      "http://www.example.com/mcp/t/#{plain}"
-    ])
+    html = Nokogiri::HTML(response.body)
+    plain = html.at_css("input[aria-label=Token]")["value"]
+    expect(plain).to start_with("tq_")
+    expect(JSON.parse(html.at_css("textarea[readonly]").text)).to eq("mcpServers" => {
+      "tranqui" => { "type" => "http", "url" => "http://www.example.com/mcp", "headers" => { "Authorization" => "Bearer #{plain}" } }
+    })
+    expect(html.css("input[readonly]").map { it["value"] }.last).to eq("http://www.example.com/mcp/t/#{plain}")
 
     get settings_path
     expect(response.body).not_to include(plain)
