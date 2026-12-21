@@ -1,6 +1,6 @@
 # Creates an account and redeems the invitation it was created with.
 #
-# In:  params (email_address, password, password_confirmation), invitation (optional)
+# In:  params (email, password, password_confirmation), invitation (optional)
 # Out: user; fails when the user is invalid
 class RegisterUser
   include Interactor

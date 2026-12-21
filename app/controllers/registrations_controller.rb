@@ -11,7 +11,7 @@ class RegistrationsController < ApplicationController
   end
 
   def create
-    result = RegisterUser.call(params: params.expect(user: [ :email_address, :password, :password_confirmation ]), invitation: @invitation)
+    result = RegisterUser.call(params: params.expect(user: [ :email, :password, :password_confirmation ]), invitation: @invitation)
     @user = result.user
 
     if result.success?

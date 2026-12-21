@@ -1,8 +1,8 @@
 <% content_for :title, "Anmelden · Tranqui" %>
 <%= render layout: "shared/auth_card", locals: { title: "Anmelden", icon_name: :welcome } do %>
   <%= form_with url: session_path, class: "fieldset gap-1" do |form| %>
-    <%= form.label :email_address, "E-Mail", class: "fieldset-legend" %>
-    <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", value: params[:email_address], class: "input w-full" %>
+    <%= form.label :email, "E-Mail", class: "fieldset-legend" %>
+    <%= form.email_field :email, required: true, autofocus: true, autocomplete: "username", value: params[:email], class: "input w-full" %>
     <%= form.label :password, "Passwort", class: "fieldset-legend" %>
     <%= form.password_field :password, required: true, autocomplete: "current-password", maxlength: 72, class: "input w-full" %>
     <%= form.button "Anmelden", class: "btn btn-primary mt-4" %>

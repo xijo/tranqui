@@ -13,7 +13,7 @@
           <li id="<%= dom_id(invitation) %>" class="list-row items-center">
             <div class="list-col-grow min-w-0">
               <% if invitation.used? %>
-                <p>Benutzt von <%= invitation.used_by&.email_address || "gelöschtem Konto" %>, <%= l invitation.used_at.to_date %></p>
+                <p>Benutzt von <%= invitation.used_by&.email || "gelöschtem Konto" %>, <%= l invitation.used_at.to_date %></p>
               <% elsif invitation.expired? %>
                 <p class="text-base-content/60">Abgelaufen am <%= l invitation.expires_at.to_date %></p>
               <% else %>

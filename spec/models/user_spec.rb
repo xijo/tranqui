@@ -1,8 +1,8 @@
 require "rails_helper"
 
 RSpec.describe User do
-  it "downcases and strips email_address" do
-    expect(described_class.new(email_address: " DOWNCASED@EXAMPLE.COM ").email_address).to eq("downcased@example.com")
+  it "downcases and strips the email" do
+    expect(described_class.new(email: " DOWNCASED@EXAMPLE.COM ").email).to eq("downcased@example.com")
   end
 
   it "makes the first user admin, later users not" do
@@ -13,7 +13,7 @@ RSpec.describe User do
   end
 
   it "requires a password of at least 8 characters" do
-    user = described_class.new(email_address: "x@example.com", password: "short")
+    user = described_class.new(email: "x@example.com", password: "short")
     expect(user).not_to be_valid
     expect(user.errors).to be_of_kind(:password, :too_short)
   end

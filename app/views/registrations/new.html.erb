@@ -9,8 +9,8 @@
         </ul>
       </div>
     <% end %>
-    <%= form.label :email_address, "E-Mail", class: "fieldset-legend" %>
-    <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", class: "input w-full" %>
+    <%= form.label :email, "E-Mail", class: "fieldset-legend" %>
+    <%= form.email_field :email, required: true, autofocus: true, autocomplete: "username", class: "input w-full" %>
     <%= form.label :password, "Passwort", class: "fieldset-legend" %>
     <%= form.password_field :password, required: true, autocomplete: "new-password", minlength: 8, maxlength: 72, class: "input w-full" %>
     <%= form.label :password_confirmation, "Passwort wiederholen", class: "fieldset-legend" %>

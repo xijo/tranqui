@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe "Registrations" do
   let(:admin) { create(:user, :admin) }
-  let(:user_params) { { email_address: "new@example.com", password: "secret123", password_confirmation: "secret123" } }
+  let(:user_params) { { email: "new@example.com", password: "secret123", password_confirmation: "secret123" } }
 
   around { |example| with_env("REGISTRATION_OPEN", nil) { example.run } }
 
@@ -24,7 +24,7 @@ RSpec.describe "Registrations" do
       expect { post registration_path, params: { user: user_params } }.to change(User, :count).by(1)
       expect(response).to redirect_to(root_path)
       expect(cookies[:session_id]).to be_present
-      expect(User.find_by(email_address: "new@example.com")).not_to be_admin
+      expect(User.find_by(email: "new@example.com")).not_to be_admin
     end
   end
 
@@ -35,7 +35,7 @@ RSpec.describe "Registrations" do
 
     post registration_path, params: { invitation: invitation.token, user: user_params }
     expect(response).to redirect_to(root_path)
-    expect(invitation.reload.used_by.email_address).to eq("new@example.com")
+    expect(invitation.reload.used_by.email).to eq("new@example.com")
 
     sign_out
     get new_registration_path(invitation: invitation.token)
@@ -50,7 +50,7 @@ RSpec.describe "Registrations" do
 
   it "re-renders the form on invalid data and keeps the invitation unused" do
     invitation = admin.invitations.create!
-    post registration_path, params: { invitation: invitation.token, user: user_params.merge(email_address: "bad", password_confirmation: "other") }
+    post registration_path, params: { invitation: invitation.token, user: user_params.merge(email: "bad", password_confirmation: "other") }
     expect(response).to have_http_status(:unprocessable_entity)
     expect(invitation.reload).not_to be_used
   end

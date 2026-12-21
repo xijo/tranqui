@@ -9,13 +9,13 @@ RSpec.describe "Sessions" do
   end
 
   it "signs in with valid credentials" do
-    post session_path, params: { email_address: user.email_address, password: "password" }
+    post session_path, params: { email: user.email, password: "password" }
     expect(response).to redirect_to(root_path)
     expect(cookies[:session_id]).to be_present
   end
 
   it "rejects invalid credentials" do
-    post session_path, params: { email_address: user.email_address, password: "wrong" }
+    post session_path, params: { email: user.email, password: "wrong" }
     expect(response).to redirect_to(new_session_path)
     expect(cookies[:session_id]).to be_nil
   end

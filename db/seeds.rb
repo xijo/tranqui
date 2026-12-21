@@ -1,6 +1,6 @@
 # Demo user with A1 cards (lessons 1–2) and cloze sentences for ser/estar and tener.
 # Sign in as demo@tranqui.test / tranqui-demo. Idempotent: duplicates are skipped.
-demo = User.find_or_create_by!(email_address: "demo@tranqui.test") { it.password = "tranqui-demo" }
+demo = User.find_or_create_by!(email: "demo@tranqui.test") { it.password = "tranqui-demo" }
 
 ImportCards.call(user: demo, entries: [
   { es: "hola", de: "hallo", tags: %w[lektion-1] },

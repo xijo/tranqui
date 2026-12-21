@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe RegisterUser do
-  let(:params) { { email_address: "new@example.com", password: "secret123", password_confirmation: "secret123" } }
+  let(:params) { { email: "new@example.com", password: "secret123", password_confirmation: "secret123" } }
 
   it "creates the user and redeems the invitation" do
     invitation = create(:invitation)

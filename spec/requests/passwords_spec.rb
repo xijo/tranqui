@@ -14,14 +14,14 @@ RSpec.describe "Passwords" do
   end
 
   it "sends a reset mail" do
-    expect { post passwords_path, params: { email_address: user.email_address } }
+    expect { post passwords_path, params: { email: user.email } }
       .to have_enqueued_mail(PasswordsMailer, :reset).with(user)
     expect(response).to redirect_to(new_session_path)
     expect_flash(/E-Mail zum Zurücksetzen/)
   end
 
   it "sends no mail for an unknown address and redirects the same way" do
-    expect { post passwords_path, params: { email_address: "missing-user@example.com" } }.not_to have_enqueued_mail
+    expect { post passwords_path, params: { email: "missing-user@example.com" } }.not_to have_enqueued_mail
     expect(response).to redirect_to(new_session_path)
     expect_flash(/E-Mail zum Zurücksetzen/)
   end

@@ -8,9 +8,9 @@ class User < ApplicationRecord
   has_many :study_sessions, dependent: :destroy
   has_many :api_tokens, dependent: :delete_all
 
-  normalizes :email_address, with: ->(e) { e.strip.downcase }
+  normalizes :email, with: ->(e) { e.strip.downcase }
 
-  validates :email_address, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
+  validates :email, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
   validates :password, length: { minimum: 8 }, allow_nil: true
 
   before_create -> { self.admin = true }, unless: -> { User.exists? }

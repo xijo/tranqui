@@ -1,6 +1,6 @@
 FactoryBot.define do
   factory :user do
-    sequence(:email_address) { "user#{it}@example.com" }
+    sequence(:email) { "user#{it}@example.com" }
     password { "password" }
 
     trait :admin do

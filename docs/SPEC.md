@@ -53,7 +53,7 @@ nur POST, JSON-Antworten. Lies die Rails-Doku des SDK und das Beispiel in `examp
 Alle fachlichen Daten sind strikt nach `user` gescoped. Kein Query ohne `Current.user`.
 
 ```
-users              email_address, password_digest            (Generator)
+users              email, password_digest                    (Generator)
 sessions           user_id, ip_address, user_agent           (Generator)
 api_tokens         user_id, name, token_digest, last_used_at, created_at
                    – Token wird nur einmal im Klartext angezeigt, gespeichert wird ein SHA256-Digest

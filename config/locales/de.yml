@@ -24,7 +24,7 @@ de:
   activerecord:
     attributes:
       user:
-        email_address: E-Mail
+        email: E-Mail
         password: Passwort
         password_confirmation: Passwort-Wiederholung
       card:
