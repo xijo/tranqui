@@ -1,4 +1,85 @@
-<section class="flex flex-col items-center gap-3 py-16 text-center">
-  <%= icon :calm, size: 16 %>
-  <p class="text-base-content/70">Nichts fällig. Üb frei, wenn du Lust hast – oder lass es.</p>
+<section class="mb-6 flex flex-col gap-4">
+  <div class="stats w-full border border-base-300 bg-base-100">
+    <div class="stat place-items-center px-2">
+      <div class="stat-value"><%= @stats.due %></div>
+      <div class="stat-desc">fällig</div>
+    </div>
+    <div class="stat place-items-center px-2">
+      <div class="stat-value"><%= @stats.new %></div>
+      <div class="stat-desc">neu</div>
+    </div>
+    <div class="stat place-items-center px-2">
+      <div class="stat-value"><%= @stats.reviewed_today %></div>
+      <div class="stat-desc">heute</div>
+    </div>
+  </div>
+
+  <% if @stats.due.positive? %>
+    <%= button_to "Fällige üben · #{@stats.due}", study_sessions_path, params: { mode: "due" }, class: "btn btn-primary btn-lg btn-block", form: { class: "w-full" } %>
+  <% elsif @stats.new.positive? %>
+    <%= button_to "Neue lernen · #{[ @stats.new, PracticeFilter::NEW_LIMIT ].min}", study_sessions_path,
+          params: { mode: "new", limit: PracticeFilter::NEW_LIMIT }, class: "btn btn-primary btn-lg btn-block", form: { class: "w-full" } %>
+  <% elsif !@stats.cards? %>
+    <div class="flex flex-col items-center gap-3 py-8 text-center">
+      <%= icon :calm, size: 16 %>
+      <p class="text-base-content/70">Noch keine Karten. Leg welche an oder lass Claude per MCP welche anlegen.</p>
+    </div>
+  <% else %>
+    <div class="flex flex-col items-center gap-3 py-8 text-center">
+      <%= icon :calm, size: 16 %>
+      <p class="text-base-content/70">Nichts fällig. Üb frei, wenn du Lust hast – oder lass es.</p>
+    </div>
+  <% end %>
 </section>
+
+<% if @stats.cards? %>
+  <section class="card border border-base-300 bg-base-100">
+    <%= form_with url: study_sessions_path, scope: :filter, class: "card-body gap-4" do |form| %>
+      <h2 class="card-title">Frei üben</h2>
+
+      <fieldset class="fieldset">
+        <legend class="fieldset-legend">Was</legend>
+        <div class="flex flex-wrap gap-2">
+          <% StudySessionsHelper::MODE_LABELS.each do |mode, label| %>
+            <%= form.radio_button :mode, mode, checked: @filter.mode == mode, class: "btn btn-sm rounded-full", aria: { label: label } %>
+          <% end %>
+        </div>
+      </fieldset>
+
+      <fieldset class="fieldset">
+        <legend class="fieldset-legend">Richtung</legend>
+        <%= hidden_field_tag "filter[directions][]", "", id: nil %>
+        <div class="flex flex-wrap gap-2">
+          <% { "de_es" => "DE → ES", "es_de" => "ES → DE", "cloze" => "Lückentext" }.each do |direction, label| %>
+            <%= check_box_tag "filter[directions][]", direction, @filter.directions.include?(direction),
+                  id: "filter_direction_#{direction}", class: "btn btn-sm rounded-full", aria: { label: label } %>
+          <% end %>
+        </div>
+      </fieldset>
+
+      <% if @tags.any? %>
+        <fieldset class="fieldset">
+          <legend class="fieldset-legend">Tags <span class="font-normal text-base-content/60"><%= @filter.tags.any? ? "(alle gewählten)" : "(keine = alle)" %></span></legend>
+          <%= hidden_field_tag "filter[tags][]", "", id: nil %>
+          <div class="flex flex-wrap gap-2">
+            <% @tags.each do |tag| %>
+              <%= check_box_tag "filter[tags][]", tag.name, @filter.tags.include?(tag.name),
+                    id: "filter_tag_#{tag.id}", class: "btn btn-sm rounded-full", aria: { label: "#{tag.name} #{tag.cards_count}" } %>
+            <% end %>
+          </div>
+        </fieldset>
+      <% end %>
+
+      <fieldset class="fieldset">
+        <legend class="fieldset-legend">Anzahl</legend>
+        <div class="flex flex-wrap gap-2">
+          <% PracticeFilter::LIMITS.each do |limit| %>
+            <%= form.radio_button :limit, limit, checked: @filter.limit == limit, class: "btn btn-sm rounded-full", aria: { label: limit.to_s } %>
+          <% end %>
+        </div>
+      </fieldset>
+
+      <%= form.button "Starten", class: "btn btn-primary btn-block mt-2" %>
+    <% end %>
+  </section>
+<% end %>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_09_110212) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_13_114308) do
   create_table "card_tags", force: :cascade do |t|
     t.integer "card_id", null: false
     t.integer "tag_id", null: false
@@ -69,8 +69,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_110212) do
     t.string "answer"
     t.string "result"
     t.datetime "reviewed_at", null: false
+    t.integer "study_session_id"
     t.index ["review_item_id"], name: "index_review_logs_on_review_item_id"
     t.index ["reviewed_at"], name: "index_review_logs_on_reviewed_at"
+    t.index ["study_session_id"], name: "index_review_logs_on_study_session_id"
   end
 
   create_table "sessions", force: :cascade do |t|
@@ -109,6 +111,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_110212) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.boolean "admin", default: false, null: false
+    t.json "practice_preferences", default: {}, null: false
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end
 
@@ -119,6 +122,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_110212) do
   add_foreign_key "invitations", "users", column: "used_by_id"
   add_foreign_key "review_items", "cards", on_delete: :cascade
   add_foreign_key "review_logs", "review_items", on_delete: :cascade
+  add_foreign_key "review_logs", "study_sessions", on_delete: :nullify
   add_foreign_key "sessions", "users"
   add_foreign_key "study_sessions", "users", on_delete: :cascade
   add_foreign_key "tags", "users", on_delete: :cascade

@@ -19,11 +19,11 @@ der funktionierende Node-Prototyp als Referenz liegt in `reference/prototype/` (
 - Kein Node-Build. CSS: Tailwind 4 über `tailwindcss-rails` (Standalone-Binary) mit daisyUI 5 als vendored Plugin,
   Theme in `app/assets/tailwind/application.css`. daisyUI-Komponenten zuerst, Utility-Klassen für Layout.
 - Icons: OpenMoji über den Helper `icon(:name)`. Neue Icons als SVG nach `app/assets/images/openmoji/` und in `ApplicationHelper::ICONS`.
-- Tests: RSpec mit FactoryBot, keine Fixtures. Request-Specs für Controller, System-Specs für Abläufe im Browser.
+- Tests: RSpec mit FactoryBot, keine Fixtures. Nur Ruby-Specs: Model, Interactor, Request. Keine Browser- oder System-Specs.
 - Keine Streaks, Ziele, Badges oder Notifications einbauen, auch nicht „nur optional“ (siehe Produktprinzipien).
 
 ## Befehle
 - `bin/dev` für den Dev-Server
-- `bin/rspec` für alle Specs, `bin/rspec spec/system` für die System-Specs
+- `bin/rspec` für die Specs
 - `bin/rubocop` für den Lint
 - `bin/rails db:seed` legt den Demo-User an (Zugangsdaten stehen in `db/seeds.rb`)

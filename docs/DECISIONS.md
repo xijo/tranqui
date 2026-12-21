@@ -48,6 +48,6 @@ Domain rules stay in models: validations, kind detection, scheduling (`Scheduler
 
 ## 6. Tests: RSpec with FactoryBot
 
-All tests are RSpec specs in `spec/`. Test data comes from factories in `spec/factories/`.
+All tests are RSpec specs in `spec/`: model, interactor, helper and request specs. Test data comes from factories in `spec/factories/`.
 The FSRS golden file moved to `spec/fixtures/files/fsrs/`.
-`spec/support/capybara_chrome_reset.rb` works around a Capybara 3.40 reset error with Chrome 159.
+There are no browser specs. Client-side behaviour (answer check, keyboard) is checked by hand.

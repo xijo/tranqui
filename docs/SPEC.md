@@ -22,7 +22,7 @@ ist der Prototyp die Referenz. **Lies ihn zuerst komplett** (`server/cards.ts`, 
 - UI: Tailwind 4 (`tailwindcss-rails`, Standalone-Binary) mit daisyUI 5, Icons von OpenMoji
 - Service-Layer: Interactors (Gem `interactor`)
 - Auth: `bin/rails generate authentication` (Rails-8-Generator). Registrierung selbst ergänzen (siehe unten)
-- Tests: RSpec mit FactoryBot, System-Specs mit Capybara und headless Chrome
+- Tests: RSpec mit FactoryBot, nur Ruby-Specs (Model, Interactor, Request), keine Browser-Tests
 - Deployment: Kamal 2 auf eigenen Server, SQLite in einem persistenten Volume (`storage/`)
 - UI-Sprache Deutsch, Code und Kommentare auf Englisch
 
@@ -112,8 +112,7 @@ Regeln, die aus dem Prototyp übernommen werden:
 Satzzeichen ¿?¡!.,;: entfernen, Whitespace zusammenfassen), Varianten mit und ohne Klammerinhalt (`(sich) freuen`),
 Artikel-Toleranz (es: el/la/los/las/un/una/unos/unas, de: der/die/das/den/dem/ein/eine/einen). Mit Deutsch als
 Zielsprache gilt ein fehlender Artikel als **richtig**. Tippfehler: Levenshtein ≤1 ab 4 Zeichen, ≤2 ab 8 Zeichen
-(ohne Akzente). Bei Lückentexten zählt das schlechteste Ergebnis der Lücken. Diese Fälle als System- oder JS-Test
-abdecken:
+(ohne Akzente). Bei Lückentexten zählt das schlechteste Ergebnis der Lücken. Referenzfälle:
 
 | Eingabe | Erwartet | Ergebnis |
 |---|---|---|
@@ -183,7 +182,7 @@ Jeden Meilenstein mit grünen Tests abschließen und committen. Danach kurz zusa
 2. **Domäne:** Modelle, Validierungen, Kind-Erkennung, Duplikatlogik, Tag-Normalisierung, FSRS-Entscheidung und
    Scheduler-Wrapper mit Golden Tests.
 3. **Üben:** Startseite, Frei-üben-Formular, StudySession, Review-Frame, Stimulus für Prüfung und Tastatur, Requeue,
-   Ende-Screen. System-Tests für einen kompletten Durchlauf mit Lückentext.
+   Ende-Screen. Request-Specs für einen kompletten Durchlauf mit Lückentext.
 4. **Verwalten:** Liste und Suche, Bearbeiten-Modal (auch aus der Session), Schnell-Import mit Vorschau, JSON-Export und -Import.
 5. **MCP:** API-Tokens, `/mcp` mit beiden Auth-Varianten, alle Tools, Request-Tests für jedes Tool und für die User-Isolation.
 6. **PWA und Deployment:** Manifest, Icons, Service Worker, Kamal-Deploy mit SQLite-Volume, Backup-Hinweis

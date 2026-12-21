@@ -24,11 +24,11 @@ class ReviewItem < ApplicationRecord
     Scheduler.preview(scheduler_state, now)
   end
 
-  def review!(rating, answer: nil, result: nil, now: Time.current)
+  def review!(rating, answer: nil, result: nil, now: Time.current, study_session: nil)
     next_state = Scheduler.next(scheduler_state, rating, now)
     transaction do
       update!(next_state.to_h)
-      review_logs.create!(rating: rating, answer: answer, result: result, reviewed_at: now)
+      review_logs.create!(rating:, answer:, result:, reviewed_at: now, study_session:)
     end
   end
 end

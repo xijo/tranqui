@@ -83,3 +83,16 @@ RSpec.describe Card do
     expect { card.destroy }.to change(ReviewItem, :count).by(-2).and change(ReviewLog, :count).by(-1)
   end
 end
+
+RSpec.describe Card, "cloze display" do
+  it "splits cloze text into text and gaps" do
+    expect(described_class.cloze_parts("{{a}} {{b|c}}. Ok")).to eq([ [ :gap, "a" ], [ :text, " " ], [ :gap, "b|c" ], [ :text, ". Ok" ] ])
+  end
+
+  it "shows cloze cards with the first alternative of each gap" do
+    card = build(:card, es: "Yo {{tengo}} dos {{ hermanos|hermanas}}.")
+    card.validate
+    expect(card.display_es).to eq("Yo tengo dos hermanos.")
+    expect(build(:card, es: "el perro").display_es).to eq("el perro")
+  end
+end

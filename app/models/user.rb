@@ -13,4 +13,8 @@ class User < ApplicationRecord
   validates :password, length: { minimum: 8 }, allow_nil: true
 
   before_create -> { self.admin = true }, unless: -> { User.exists? }
+
+  def practice_filter
+    PracticeFilter.from(practice_preferences)
+  end
 end

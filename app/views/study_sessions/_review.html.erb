@@ -1,0 +1,86 @@
+<%# Ask and answer phase of one review item. The review controller checks the answer in the browser and reveals the solution. %>
+<% cloze = item.cloze?
+   lang = item.es_de? ? "de" : "es"
+   shown = item.de_es? ? card.de : card.es
+   expected = item.de_es? ? card.es : card.de
+   now = Time.current %>
+<section id="<%= dom_id(item) %>" class="card border border-base-300 bg-base-100"
+         data-controller="review" data-review-lang-value="<%= lang %>" data-review-separator-value="<%= cloze ? "|" : ";" %>">
+  <div class="card-body gap-3 px-5 pt-4 pb-5">
+    <div class="flex items-center gap-2 text-xs text-base-content/60">
+      <span class="font-bold tracking-wide uppercase"><%= StudySessionsHelper::DIRECTION_LABELS[item.direction] %><%= " · neu" if item.new? %></span>
+      <span class="truncate"><%= card.tag_names.join(" · ") %></span>
+    </div>
+
+    <form data-review-target="ask" data-action="submit->review#check" class="flex flex-col gap-3" autocomplete="off">
+      <% input_options = { type: "text", autocapitalize: "off", autocomplete: "off", autocorrect: "off", spellcheck: "false" } %>
+      <% if cloze %>
+        <p class="text-2xl leading-loose font-semibold" lang="es">
+          <% Card.cloze_parts(card.es).each do |type, text| %><% if type == :text %><%= text %><% else %><%= tag.input **input_options,
+                size: [ Card.first_gap_alternative(text).length + 1, 3 ].max, aria: { label: "Lücke" }, lang: "es",
+                class: "input input-ghost mx-0.5 inline-block h-auto w-auto rounded-b-none border-0 border-b-2 border-primary px-1 text-center text-xl font-bold",
+                data: { review_target: "input", action: "focus->review#remember", expected: text } %><% end %><% end %>
+        </p>
+        <% if card.hint %><p class="font-semibold text-warning"><%= card.hint %></p><% end %>
+        <p class="italic text-base-content/60"><%= card.de %></p>
+      <% else %>
+        <p class="text-3xl leading-tight font-bold tracking-tight break-words" lang="<%= item.de_es? ? "de" : "es" %>"><%= join_alternatives(shown) %></p>
+        <% if card.hint %><p class="font-semibold text-warning"><%= card.hint %></p><% end %>
+        <%= tag.input **input_options, lang:, aria: { label: "Antwort" },
+              placeholder: item.de_es? ? "auf Spanisch …" : "auf Deutsch …", class: "input input-lg w-full text-xl",
+              data: { review_target: "input", action: "focus->review#remember", expected: expected } %>
+      <% end %>
+
+      <% if lang == "es" %>
+        <div class="flex flex-wrap gap-1 pointer-coarse:hidden">
+          <% %w[á é í ó ú ñ ü ¿ ¡].each do |char| %>
+            <button type="button" tabindex="-1" class="btn btn-sm btn-square btn-ghost text-base font-normal"
+                    data-action="mousedown->review#keepFocus click->review#insert" data-review-char-param="<%= char %>"><%= char %></button>
+          <% end %>
+        </div>
+      <% end %>
+
+      <%# Enabled by the review controller. Disabled, Enter cannot submit the form before the answer check is ready. %>
+      <div class="flex flex-wrap justify-end gap-2">
+        <button type="button" class="btn btn-ghost" data-action="review#dontKnow" data-review-target="askButton" disabled>Weiß nicht</button>
+        <button type="button" class="btn btn-ghost" data-action="review#uncover" data-review-target="askButton" disabled>Aufdecken</button>
+        <button type="submit" class="btn btn-primary" data-review-target="askButton" disabled>Prüfen ↵</button>
+      </div>
+    </form>
+
+    <div data-review-target="answer" class="flex flex-col gap-3" hidden>
+      <span data-review-target="badge" class="badge badge-soft font-bold"></span>
+      <% if cloze %>
+        <p class="text-2xl leading-loose font-semibold" lang="es">
+          <% Card.cloze_parts(card.es).each do |type, text| %><% if type == :text %><%= text %><% else %><span data-review-target="gap" class="rounded-md px-1"><s data-given class="mr-1.5 font-normal text-error decoration-2" hidden></s><span data-match><%= Card.first_gap_alternative(text) %></span></span><% end %><% end %>
+        </p>
+        <p class="italic text-base-content/60"><%= card.de %></p>
+      <% else %>
+        <p class="text-base-content/60"><%= join_alternatives(shown) %></p>
+        <p class="text-3xl font-bold text-success"><%= join_alternatives(expected) %></p>
+        <p data-review-target="yours" class="text-base-content/60" hidden>Deine Antwort: <s class="text-error decoration-2"></s></p>
+      <% end %>
+      <% if card.notes %>
+        <p class="rounded-r-lg border-l-4 border-primary bg-base-200 px-3 py-2"><%= card.notes %></p>
+      <% end %>
+
+      <%= form_with url: study_session_reviews_path(study_session), data: { review_target: "rating" }, class: "flex flex-col gap-2" do |form| %>
+        <%= form.hidden_field :review_item_id, value: item.id %>
+        <%= form.hidden_field :answer, data: { review_target: "answerField" } %>
+        <%= form.hidden_field :result, data: { review_target: "resultField" } %>
+        <div class="mt-2 grid grid-cols-4 gap-1.5">
+          <% item.preview(now).each do |rating, due| %>
+            <button type="submit" name="rating" value="<%= rating %>" data-review-target="rate"
+                    class="btn btn-soft h-auto flex-col gap-0 px-1 py-2">
+              <b class="<%= StudySessionsHelper::RATING_COLORS[rating] %>"><%= StudySessionsHelper::RATING_LABELS[rating] %></b>
+              <small class="text-xs font-normal text-base-content/60"><%= interval_label(due, now) %></small>
+            </button>
+          <% end %>
+        </div>
+        <button type="submit" name="rating" value="3" data-review-target="override" class="btn btn-ghost btn-sm self-center" hidden>
+          Stimmt doch – als richtig werten
+        </button>
+      <% end %>
+    </div>
+  </div>
+</section>

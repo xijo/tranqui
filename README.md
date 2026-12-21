@@ -14,7 +14,6 @@ REGISTRATION_OPEN=true bin/dev   # allow sign-up without invitation
 ## Tests
 
 ```bash
-bin/rspec                # all specs
-bin/rspec spec/system    # browser specs (headless Chrome)
+bin/rspec
 bin/rubocop
 ```

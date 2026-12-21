@@ -1,0 +1,11 @@
+<% content_for :title, "Üben · Tranqui" %>
+<% content_for :nav, "home" %>
+<%= turbo_frame_tag @study_session do %>
+  <% if (item = @study_session.current_item) %>
+    <progress class="progress progress-primary mb-3 h-1" value="<%= @study_session.position %>" max="<%= @study_session.queue.size %>"
+              aria-label="Fortschritt"></progress>
+    <%= render "review", study_session: @study_session, item: item, card: item.card %>
+  <% else %>
+    <%= render "summary", study_session: @study_session %>
+  <% end %>
+<% end %>

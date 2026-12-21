@@ -28,6 +28,18 @@ class Card < ApplicationRecord
     es.to_s.match?(CLOZE_PATTERN) ? "cloze" : "vocab"
   end
 
+  # "Yo {{tengo}} un perro." -> [[:text, "Yo "], [:gap, "tengo"], [:text, " un perro."]]
+  def self.cloze_parts(es)
+    es.to_s.split(/(#{CLOZE_PATTERN})/).reject(&:empty?).map do |part|
+      part.match?(/\A#{CLOZE_PATTERN}\z/) ? [ :gap, part[2..-3] ] : [ :text, part ]
+    end
+  end
+
+  # "{{hermanos|hermanas}}" shows as "hermanos".
+  def self.first_gap_alternative(gap)
+    gap.split("|").first.to_s.strip
+  end
+
   # "el coche; el carro" -> ["el coche", "el carro"]
   def self.alternatives(text)
     text.to_s.split(";").map { it.strip.downcase }.compact_blank
@@ -40,6 +52,11 @@ class Card < ApplicationRecord
 
   def directions=(values)
     @directions = Array(values).map(&:to_s) & VOCAB_DIRECTIONS
+  end
+
+  # Spanish text with cloze gaps filled by their first alternative.
+  def display_es
+    cloze? ? self.class.cloze_parts(es).sum("") { |type, text| type == :gap ? self.class.first_gap_alternative(text) : text } : es
   end
 
   def tag_names

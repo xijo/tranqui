@@ -1,0 +1,36 @@
+# What a study session practices. Comes from the free-practice form or the home buttons.
+# The free-practice choice is stored per user in users.practice_preferences.
+class PracticeFilter
+  include ActiveModel::Model
+  include ActiveModel::Attributes
+
+  MODES = %w[free weak new due].freeze
+  DIRECTIONS = %w[de_es es_de cloze].freeze
+  LIMITS = [ 10, 20, 50 ].freeze
+  NEW_LIMIT = 10
+
+  attribute :mode, :string, default: "free"
+  attribute :directions, default: -> { DIRECTIONS.dup }
+  attribute :tags, default: -> { [] }
+  attribute :limit, :integer, default: 20
+
+  validates :mode, inclusion: { in: MODES }
+  validates :limit, numericality: { in: 1..200 }
+  validate -> { errors.add(:base, "Wähl mindestens eine Richtung.") if directions.empty? }
+
+  def self.from(hash)
+    new(hash.to_h.stringify_keys.slice(*attribute_names))
+  end
+
+  def directions=(values)
+    super(Array(values).map(&:to_s) & DIRECTIONS)
+  end
+
+  def tags=(values)
+    super(Array(values).map { Tag.normalize(it) }.compact_blank.uniq)
+  end
+
+  def to_h
+    attributes
+  end
+end
