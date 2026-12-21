@@ -1,0 +1,70 @@
+<%# Rendered into the "modal" frame, from the card list or from a study session (study_session_id). %>
+<% url = card_path(@card, study_session_id: @study_session&.id) %>
+<%= turbo_frame_tag "modal" do %>
+  <dialog class="modal modal-bottom sm:modal-middle" data-controller="modal" data-action="close->modal#reset" aria-labelledby="card_dialog_title">
+    <div class="modal-box flex flex-col gap-3">
+      <h2 id="card_dialog_title" class="text-xl font-bold">
+        <%= @card.cloze? ? "Lückentext" : "Vokabel" %> <span class="font-normal text-base-content/50">#<%= @card.id %></span>
+      </h2>
+
+      <%= form_with model: @card, url: url, id: "card_form", class: "flex flex-col gap-1" do |form| %>
+        <% if @card.errors.any? %>
+          <div class="alert alert-error alert-soft mb-2" role="alert">
+            <ul class="list-disc pl-4">
+              <% @card.errors.full_messages.each do |message| %><li><%= message %></li><% end %>
+            </ul>
+          </div>
+        <% end %>
+        <%= form.label :es, class: "fieldset-legend" do %>
+          Spanisch <% if @card.cloze? %><span class="font-normal text-base-content/60">– Lücken in {{…}}, Alternativen mit |</span><% end %>
+        <% end %>
+        <%= form.text_area :es, rows: 2, lang: "es", class: "textarea w-full" %>
+        <%= form.label :de, @card.cloze? ? "Übersetzung" : "Deutsch", class: "fieldset-legend" %>
+        <%= form.text_area :de, rows: 2, lang: "de", class: "textarea w-full" %>
+        <%= form.label :hint, "Hinweis (sichtbar beim Fragen)", class: "fieldset-legend" %>
+        <%= form.text_field :hint, class: "input w-full" %>
+        <%= form.label :notes, "Notiz (nach dem Antworten)", class: "fieldset-legend" %>
+        <%= form.text_area :notes, rows: 2, class: "textarea w-full" %>
+        <%= form.label :tag_names, "Tags", class: "fieldset-legend" %>
+        <%= form.text_field :tag_names, value: @card.tag_names.join(" "), autocapitalize: "off", class: "input w-full" %>
+        <% if @card.vocab? %>
+          <fieldset class="fieldset">
+            <legend class="fieldset-legend">Richtungen</legend>
+            <%= hidden_field_tag "card[directions][]", "", id: nil %>
+            <div class="flex gap-4">
+              <% { "de_es" => "DE → ES", "es_de" => "ES → DE" }.each do |direction, label| %>
+                <label class="label gap-2 text-base-content">
+                  <%= check_box_tag "card[directions][]", direction, @card.directions.include?(direction), id: "card_direction_#{direction}", class: "checkbox checkbox-sm" %>
+                  <%= label %>
+                </label>
+              <% end %>
+            </div>
+          </fieldset>
+        <% end %>
+      <% end %>
+
+      <% if @card.review_items.any? %>
+        <p class="text-xs text-base-content/60">
+          <%= safe_join(@card.review_items.sort_by(&:direction).map { |item|
+                status = item.new? ? "neu" : "#{item.reps}× geübt, #{item.lapses}× vergessen, fällig in #{interval_label(item.due)}"
+                "#{StudySessionsHelper::DIRECTION_LABELS[item.direction]}: #{status}"
+              }, " · ") %>
+        </p>
+      <% end %>
+
+      <div class="modal-action mt-2 flex-wrap justify-between gap-2">
+        <div class="flex gap-1">
+          <%= button_to "Löschen", url, method: :delete, class: "btn btn-ghost btn-sm text-error",
+                data: { controller: "arm", action: "arm#confirm", arm_label_value: "Wirklich löschen?" } %>
+          <%= button_to @card.suspended? ? "Fortsetzen" : "Pausieren", url, method: :patch,
+                params: { "card[suspended]" => !@card.suspended? }, class: "btn btn-ghost btn-sm" %>
+        </div>
+        <div class="flex gap-2">
+          <button type="button" class="btn btn-ghost" data-action="modal#close">Abbrechen</button>
+          <button type="submit" form="card_form" class="btn btn-primary">Speichern</button>
+        </div>
+      </div>
+    </div>
+    <form method="dialog" class="modal-backdrop"><button>Schließen</button></form>
+  </dialog>
+<% end %>

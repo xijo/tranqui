@@ -34,9 +34,9 @@ RSpec.describe "Study sessions" do
     get study_session_path(session)
 
     body = response.parsed_body
-    expect(body.at_css("[data-controller=review] p.text-3xl").text).to eq("el perro · el can")
+    expect(body.at_css("[data-controller~=review] p.text-3xl").text).to eq("el perro · el can")
     expect(body.at_css("input[data-review-target=input]")["data-expected"]).to eq("der Hund")
-    expect(body.at_css("[data-controller=review]")["data-review-lang-value"]).to eq("de")
+    expect(body.at_css("[data-controller~=review]")["data-review-lang-value"]).to eq("de")
     intervals = body.css("button[name=rating] small").map(&:text)
     expect(intervals.first(3)).to eq([ "1 Min", "6 Min", "10 Min" ])
     expect(intervals.last).to match(/\A\d+ T\z/)

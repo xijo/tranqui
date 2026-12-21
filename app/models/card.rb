@@ -23,6 +23,11 @@ class Card < ApplicationRecord
     names = Array(names).map { Tag.normalize(it) }.compact_blank.uniq
     names.empty? ? all : where(id: CardTag.joins(:tag).where(tags: { name: names }).group(:card_id).having("COUNT(*) = ?", names.size).select(:card_id))
   }
+  scope :search, ->(query) {
+    next all if query.blank?
+    pattern = "%#{sanitize_sql_like(query.strip)}%"
+    where("cards.es LIKE :pattern ESCAPE '\\' OR cards.de LIKE :pattern ESCAPE '\\' OR cards.notes LIKE :pattern ESCAPE '\\'", pattern:)
+  }
 
   def self.detect_kind(es)
     es.to_s.match?(CLOZE_PATTERN) ? "cloze" : "vocab"
@@ -72,6 +77,7 @@ class Card < ApplicationRecord
   private
     def assign_tags
       self.tags = @tag_names.map { user.tags.find_or_create_by!(name: it) }
+      @tag_names = nil
     end
 
     def sync_review_items

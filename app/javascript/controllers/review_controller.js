@@ -15,8 +15,7 @@ export default class extends Controller {
     this.keydown = this.keydown.bind(this)
     document.addEventListener("keydown", this.keydown)
     this.askButtonTargets.forEach((button) => (button.disabled = false))
-    this.lastInput = this.inputTargets[0]
-    this.lastInput?.focus()
+    this.inputTargets[0]?.focus()
   }
 
   disconnect() {
@@ -34,25 +33,6 @@ export default class extends Controller {
 
   uncover() {
     this.reveal("uncover")
-  }
-
-  remember(event) {
-    this.lastInput = event.target
-  }
-
-  // Accent buttons must not take the focus away from the answer field.
-  keepFocus(event) {
-    event.preventDefault()
-  }
-
-  insert({ params: { char } }) {
-    const input = this.lastInput
-    if (!input) return
-    const start = input.selectionStart ?? input.value.length
-    const end = input.selectionEnd ?? start
-    input.value = input.value.slice(0, start) + char + input.value.slice(end)
-    input.setSelectionRange(start + 1, start + 1)
-    input.focus()
   }
 
   reveal(mode) {
@@ -98,7 +78,7 @@ export default class extends Controller {
   }
 
   keydown(event) {
-    if (!this.revealed || event.metaKey || event.ctrlKey || event.altKey || event.target.matches?.("input, textarea")) return
+    if (!this.revealed || document.querySelector("dialog[open]") || event.metaKey || event.ctrlKey || event.altKey || event.target.matches?.("input, textarea")) return
     if (event.key === "Enter") {
       event.preventDefault()
       this.rate(this.suggested ?? 3)

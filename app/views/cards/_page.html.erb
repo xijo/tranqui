@@ -1,0 +1,9 @@
+<%# Each page is a frame. "Mehr laden" loads the next page into the nested frame for it. %>
+<%= turbo_frame_tag "cards_page_#{page}" do %>
+  <%= render partial: "cards/card", collection: cards %>
+  <% if more %>
+    <%= turbo_frame_tag "cards_page_#{page + 1}" do %>
+      <%= link_to "Mehr laden", cards_path(q: query.presence, tags: tags.presence, page: page + 1), class: "btn btn-ghost btn-block mt-2" %>
+    <% end %>
+  <% end %>
+<% end %>

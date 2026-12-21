@@ -35,4 +35,25 @@ RSpec.describe ImportCards do
     card = described_class.call(user:, entries: [ { es: "la casa", de: "das Haus", directions: %w[de_es] } ]).created.first
     expect(card.review_items.map(&:direction)).to eq(%w[de_es])
   end
+
+  it "keeps the suspended flag and restores learning progress per direction" do
+    due = Time.zone.parse("2027-01-05 08:00")
+    card = described_class.call(user:, entries: [ {
+      es: "la casa", de: "das Haus", suspended: true,
+      review_items: [ { "direction" => "es_de", "due" => due.iso8601, "stability" => 4.5, "reps" => 2, "state" => 2, "unknown" => 1 },
+                      { "direction" => "cloze", "reps" => 9 } ]
+    } ]).created.sole
+
+    expect(card).to be_suspended
+    expect(card.review_items.find_by!(direction: "es_de")).to have_attributes(due:, stability: 4.5, reps: 2, state: 2)
+    expect(card.review_items.find_by!(direction: "de_es")).to have_attributes(reps: 0, state: 0)
+  end
+
+  it "fails and creates nothing when a learning progress cannot be stored" do
+    result = described_class.call(user:, entries: [ { es: "la casa", de: "das Haus" },
+      { es: "el perro", de: "der Hund", review_items: [ { "direction" => "es_de", "due" => "kaputt" } ] } ])
+    expect(result).to be_failure
+    expect(result.error).to eq("Der Lernstand in der Datei ist ungültig.")
+    expect(Card.where(user:)).to be_empty
+  end
 end

@@ -1,0 +1,29 @@
+<% content_for :title, "Karten · Tranqui" %>
+<section class="card border border-base-300 bg-base-100">
+  <div class="card-body gap-3 px-4">
+    <h1 class="card-title text-2xl">Karten</h1>
+    <%= form_with url: cards_path, method: :get, class: "flex flex-col gap-3",
+          data: { controller: "search", turbo_frame: "cards", turbo_action: "advance" } do %>
+      <%= search_field_tag :q, @query, placeholder: "Suchen …", autocomplete: "off", class: "input w-full",
+            aria: { label: "Suchen" }, data: { action: "input->search#submit" } %>
+      <% if @all_tags.any? %>
+        <div class="flex flex-wrap gap-2">
+          <% @all_tags.each do |tag| %>
+            <%= check_box_tag "tags[]", tag.name, @tags.include?(tag.name), id: "tag_#{tag.id}",
+                  class: "btn btn-xs rounded-full", aria: { label: tag.name }, data: { action: "search#submit" } %>
+          <% end %>
+        </div>
+      <% end %>
+    <% end %>
+
+    <%= turbo_frame_tag "cards" do %>
+      <p class="text-sm text-base-content/60"><%= @total == 1 ? "1 Karte" : "#{@total} Karten" %></p>
+      <% if @total.zero? && @query.blank? && @tags.empty? %>
+        <p class="py-6 text-center text-base-content/70">
+          Noch keine Karten. <%= link_to "Karten hinzufügen", new_quick_import_path, class: "link", data: { turbo_frame: "_top" } %>
+        </p>
+      <% end %>
+      <%= render "page", cards: @cards, page: @page, more: @more, query: @query, tags: @tags %>
+    <% end %>
+  </div>
+</section>

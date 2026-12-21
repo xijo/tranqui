@@ -1,0 +1,7 @@
+<%# Needs an ancestor with data-controller="accents". Hidden on touch devices. %>
+<div class="flex flex-wrap gap-1 pointer-coarse:hidden">
+  <% %w[á é í ó ú ñ ü ¿ ¡].each do |char| %>
+    <button type="button" tabindex="-1" class="btn btn-sm btn-square btn-ghost text-base font-normal"
+            data-action="mousedown->accents#keepFocus click->accents#insert" data-accents-char-param="<%= char %>"><%= char %></button>
+  <% end %>
+</div>

@@ -73,6 +73,16 @@ RSpec.describe Card do
     expect(user.cards.tagged_with_all([]).count).to eq(2)
   end
 
+  it "searches es, de and notes, case-insensitive, with LIKE wildcards taken literally" do
+    user = create(:user)
+    perro = create(:card, user:, es: "el perro", de: "der Hund")
+    casa = create(:card, user:, es: "la casa", de: "das Haus", notes: "100% sicher")
+    expect(user.cards.search("HUND")).to eq([ perro ])
+    expect(user.cards.search("100%")).to eq([ casa ])
+    expect(user.cards.search("%")).to eq([ casa ])
+    expect(user.cards.search(" ")).to contain_exactly(perro, casa)
+  end
+
   it "splits alternatives" do
     expect(described_class.alternatives(" El Coche ;el carro; ")).to eq([ "el coche", "el carro" ])
   end

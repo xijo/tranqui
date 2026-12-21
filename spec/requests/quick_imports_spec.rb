@@ -1,0 +1,33 @@
+require "rails_helper"
+
+RSpec.describe "Quick import" do
+  let(:user) { create(:user) }
+
+  before { sign_in_as user }
+
+  it "creates cards with the given tags and reports duplicates" do
+    create(:card, user:, es: "el coche; el carro", de: "das Auto")
+
+    post quick_import_path, params: { tags: "Lektion-5 Verb", text: <<~TEXT }
+      # Kommentar
+      el perro = der Hund
+      el carro = das Auto
+      Yo {{tengo}} dos hermanos. = Ich habe zwei Geschwister. | tener
+      kaputt
+    TEXT
+
+    expect(response).to redirect_to(new_quick_import_path(tags: "Lektion-5 Verb"))
+    expect(flash[:notice]).to eq("2 angelegt, 1 Duplikat übersprungen: el carro.")
+    cloze = user.cards.find_by!(kind: "cloze")
+    expect(cloze).to have_attributes(hint: "tener", tag_names: %w[lektion-5 verb])
+
+    follow_redirect!
+    expect(response.parsed_body.at_css("#tags")["value"]).to eq("Lektion-5 Verb")
+  end
+
+  it "refuses text without a valid line" do
+    post quick_import_path, params: { text: "# nur ein Kommentar\nkaputt" }
+    expect(flash[:alert]).to eq("Keine gültige Zeile.")
+    expect(user.cards).to be_empty
+  end
+end

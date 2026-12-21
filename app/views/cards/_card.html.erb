@@ -1,0 +1,12 @@
+<%= link_to edit_card_path(card), id: dom_id(card), data: { turbo_frame: "modal" },
+      class: [ "-mx-2 block rounded-box border-b border-base-300 px-2 py-2.5 hover:bg-base-200", { "opacity-50": card.suspended? } ] do %>
+  <div class="font-semibold break-words" lang="es"><%= card.cloze? ? cloze_display(card.es) : card.es %></div>
+  <div class="break-words text-base-content/70" lang="de"><%= card.de %></div>
+  <% if card.cloze? || card.suspended? || card.tag_names.any? %>
+    <div class="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-base-content/60">
+      <% if card.cloze? %><span class="badge badge-xs badge-soft">Lücke</span><% end %>
+      <% if card.suspended? %><span class="badge badge-xs badge-soft badge-warning">pausiert</span><% end %>
+      <span><%= card.tag_names.join(" · ") %></span>
+    </div>
+  <% end %>
+<% end %>

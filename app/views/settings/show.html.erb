@@ -11,6 +11,23 @@
     </div>
   </div>
 </section>
+<section class="card mt-4 border border-base-300 bg-base-100">
+  <div class="card-body gap-4">
+    <h2 class="card-title">Daten sichern</h2>
+    <p class="text-sm text-base-content/70">Alle Karten mit Tags als JSON. Mit Lernstand kommen die Fälligkeiten dazu.</p>
+    <div class="flex flex-wrap gap-2">
+      <%= link_to "Exportieren", backup_path(format: :json), class: "btn", data: { turbo: false } %>
+      <%= link_to "Mit Lernstand exportieren", backup_path(format: :json, progress: 1), class: "btn btn-ghost", data: { turbo: false } %>
+    </div>
+    <%= form_with url: backup_path, class: "flex flex-col gap-2" do |form| %>
+      <%= form.label :file, "Importieren (bestehende Karten werden übersprungen)", class: "fieldset-legend" %>
+      <div class="flex gap-2">
+        <%= form.file_field :file, accept: "application/json,.json", required: true, class: "file-input min-w-0 flex-1" %>
+        <%= form.button "Importieren", class: "btn" %>
+      </div>
+    <% end %>
+  </div>
+</section>
 <p class="mt-6 text-center text-xs text-base-content/60">
   Icons: <%= link_to "OpenMoji", "https://openmoji.org", class: "link" %>,
   <%= link_to "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0/", class: "link" %>

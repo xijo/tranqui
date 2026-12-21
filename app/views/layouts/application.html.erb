@@ -29,6 +29,8 @@
       <% if authenticated? %>
         <nav class="flex gap-1">
           <%= nav_link "Üben", root_path, :home, icon: :practice %>
+          <%= nav_link "Karten", cards_path, :cards, icon: :cards %>
+          <%= nav_link "Hinzufügen", new_quick_import_path, :quick_imports, icon: :add, title: "Hinzufügen" %>
           <%= nav_link "Einstellungen", settings_path, :settings, icon: :settings, title: "Einstellungen" %>
         </nav>
       <% end %>
@@ -41,5 +43,6 @@
       <% end %>
       <%= yield %>
     </main>
+    <%= turbo_frame_tag "modal" %>
   </body>
 </html>

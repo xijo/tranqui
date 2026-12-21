@@ -1,6 +1,9 @@
 module ApplicationHelper
   ICONS = {
     practice: "1F4DA",
+    cards: "1F5C2",
+    add: "2795",
+    edit: "270F",
     settings: "2699",
     sign_out: "1F6AA",
     invitation: "1F48C",
