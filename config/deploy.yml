@@ -1,15 +1,22 @@
-# Kamal 2 skeleton. Replace the placeholders marked with TODO before the first deploy (milestone 6).
+# Kamal 2. Server and domain come from the environment, see docs/DEPLOY.md:
+#   KAMAL_SERVER=203.0.113.10 APP_HOST=tranqui.example.org bin/kamal deploy
 service: tranqui
 image: tranqui
 
 servers:
   web:
-    - 192.168.0.1 # TODO: server IP
+    - <%= ENV.fetch("KAMAL_SERVER") %>
 
 # kamal-proxy terminates TLS via Let's Encrypt. production.rb sets assume_ssl and force_ssl.
 proxy:
   ssl: true
-  host: tranqui.example.com # TODO: domain
+  host: <%= ENV.fetch("APP_HOST") %>
+  # kamal-proxy logs every request path, which includes the token of the secret MCP URL (/mcp/t/<token>).
+  # Its container therefore keeps no logs. To debug TLS or routing, remove this and run `bin/kamal proxy reboot`.
+  run:
+    log_max_size: "" # Docker rejects --log-opt max-size with the "none" driver.
+    options:
+      log-driver: none
 
 # Local registry on the deploy host, tunnelled over SSH by Kamal.
 registry:
@@ -19,7 +26,10 @@ env:
   secret:
     - RAILS_MASTER_KEY
   clear:
+    APP_HOST: <%= ENV.fetch("APP_HOST") %>
     SOLID_QUEUE_IN_PUMA: true
+    # Thruster would log request paths as well. Rails logs requests with the MCP token filtered.
+    LOG_REQUESTS: false
     # Set to "true" for the first sign-up (becomes admin), then remove and use invitations.
     REGISTRATION_OPEN: false
 
@@ -29,7 +39,7 @@ aliases:
   logs: app logs -f
   dbc: app exec --interactive --reuse "bin/rails dbconsole"
 
-# All SQLite databases (primary, cache, queue, cable) live in storage/.
+# All SQLite databases (primary, cache, queue, cable) live in storage/. Backups: docs/DEPLOY.md.
 volumes:
   - "tranqui_storage:/rails/storage"
 

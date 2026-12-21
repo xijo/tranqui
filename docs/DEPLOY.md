@@ -1,0 +1,61 @@
+# Deployment
+
+Kamal 2 deploys one container to one server. kamal-proxy in front terminates TLS with Let's Encrypt.
+All SQLite databases live in the Docker volume `tranqui_storage`, mounted at `/rails/storage`.
+
+## Requirements
+
+- A server with Docker and SSH access as root, ports 80 and 443 open.
+- A DNS record for the domain that points to the server.
+- `config/master.key` locally. `.kamal/secrets` reads it.
+
+`config/deploy.yml` reads server and domain from the environment:
+
+```bash
+export KAMAL_SERVER=203.0.113.10 APP_HOST=tranqui.example.org
+```
+
+## First deploy
+
+1. Set `REGISTRATION_OPEN: true` in `config/deploy.yml`.
+2. `bin/kamal setup`
+3. Open `https://$APP_HOST/registration/new` and sign up. The first account becomes admin.
+4. Set `REGISTRATION_OPEN: false` and run `bin/kamal deploy`. Invite others from Einstellungen → Einladungen.
+
+Later deploys: `bin/kamal deploy`. Migrations run on boot (`bin/docker-entrypoint`).
+
+## Logs
+
+- `bin/kamal logs` shows the Rails log. Requests to the secret MCP URL show as `/mcp/t/[FILTERED]`.
+- Thruster request logging is off (`LOG_REQUESTS=false`).
+- The kamal-proxy container keeps no logs (`log-driver: none`), because it logs full request paths.
+  To debug TLS or routing, remove `proxy.run` from `config/deploy.yml`, run `bin/kamal proxy reboot`, and restore it afterwards.
+
+## Backups
+
+Only `production.sqlite3` holds user data. The cache, queue and cable databases can be lost.
+
+A cron job on the server with `sqlite3 .backup` copies the database consistently while the app runs:
+
+```cron
+# /etc/cron.d/tranqui-backup
+15 3 * * * root mkdir -p /var/backups/tranqui && sqlite3 /var/lib/docker/volumes/tranqui_storage/_data/production.sqlite3 ".backup '/var/backups/tranqui/production-$(date +\%F).sqlite3'" && find /var/backups/tranqui -name 'production-*.sqlite3' -mtime +14 -delete
+```
+
+This needs `sqlite3` on the host (`apt install sqlite3`). Copy `/var/backups/tranqui` off the server, for example with restic or rsync.
+Litestream is an option for continuous replication to S3-compatible storage.
+
+Each user can also export their cards as JSON under Einstellungen → Daten sichern.
+
+### Restore
+
+```bash
+bin/kamal app stop
+scp production-2027-01-15.sqlite3 root@$KAMAL_SERVER:/var/lib/docker/volumes/tranqui_storage/_data/production.sqlite3
+ssh root@$KAMAL_SERVER 'rm -f /var/lib/docker/volumes/tranqui_storage/_data/production.sqlite3-{wal,shm} && chown 1000:1000 /var/lib/docker/volumes/tranqui_storage/_data/production.sqlite3'
+bin/kamal app boot
+```
+
+## Mail
+
+Password reset mails need SMTP settings in `config/environments/production.rb` and the credentials. They are not configured yet.

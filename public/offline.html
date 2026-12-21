@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Offline · Tranqui</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <style>
+    :root { color-scheme: light dark; --bg: #fcfaf5; --fg: #3b2f2a; --muted: #7a6d66; --primary: #aa151b; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #1d1b18; --fg: #efe9e1; --muted: #a59a92; --primary: #e0675a; } }
+    body { margin: 0; min-height: 100dvh; display: grid; place-items: center; background: var(--bg); color: var(--fg);
+           font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif; text-align: center; }
+    main { padding: 2rem; max-width: 22rem; }
+    img { width: 4rem; height: 4rem; }
+    h1 { color: var(--primary); font-size: 1.5rem; margin: 1rem 0 0.5rem; }
+    p { color: var(--muted); line-height: 1.5; }
+    button { margin-top: 1rem; border: 0; border-radius: 0.75rem; padding: 0.75rem 1.5rem; font: inherit; font-weight: 600;
+             background: var(--primary); color: #fff; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <main>
+    <img src="/icon.svg" alt="">
+    <h1>Gerade offline</h1>
+    <p>Tranqui braucht eine Verbindung, damit dein Lernstand stimmt. Sobald du wieder online bist, geht es weiter.</p>
+    <button type="button" onclick="location.reload()">Nochmal versuchen</button>
+  </main>
+</body>
+</html>

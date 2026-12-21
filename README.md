@@ -17,3 +17,7 @@ REGISTRATION_OPEN=true bin/dev   # allow sign-up without invitation
 bin/rspec
 bin/rubocop
 ```
+
+## Deployment
+
+Kamal 2 with SQLite in a Docker volume. Setup, logs and backups: `docs/DEPLOY.md`.

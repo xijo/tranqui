@@ -1,0 +1,39 @@
+// Caches assets and the offline page only. HTML pages, reviews and MCP always go to the server.
+// The cache name follows the digests of tailwind.css and application.js. A new name drops the old cache.
+const CACHE = "tranqui-<%= Digest::SHA256.hexdigest([ asset_path("tailwind.css"), asset_path("application.js") ].join)[0, 12] %>"
+const OFFLINE = "/offline.html"
+const SHELL = [OFFLINE, "/icon.svg", "/icon-192.png", "/icon-512.png"]
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()))
+})
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))))
+      .then(() => self.clients.claim())
+  )
+})
+
+self.addEventListener("fetch", (event) => {
+  const request = event.request
+  const url = new URL(request.url)
+  if (request.method !== "GET" || url.origin !== location.origin) return
+
+  if (request.mode === "navigate") {
+    event.respondWith(fetch(request).catch(() => caches.match(OFFLINE)))
+  } else if (url.pathname.startsWith("/assets/") || SHELL.includes(url.pathname)) {
+    event.respondWith(cacheFirst(request))
+  }
+})
+
+// Asset URLs carry a digest, so a cached response never goes stale.
+async function cacheFirst(request) {
+  const cache = await caches.open(CACHE)
+  const cached = await cache.match(request)
+  if (cached) return cached
+  const response = await fetch(request)
+  if (response.ok) cache.put(request, response.clone())
+  return response
+}

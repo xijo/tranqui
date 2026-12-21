@@ -63,4 +63,19 @@ endpoint uses tokens, never cookies.
 API tokens look like `tq_<base58>`. The database stores only the SHA256 digest. `last_used_at` is written at most once a minute.
 
 For `/mcp/t/<token>`, the middleware `McpTokenPathFilter` moves the token into the Rack env before `Rails::Rack::Logger` runs.
-Rails logs `/mcp/t/[FILTERED]`. kamal-proxy logs request paths on its own; milestone 6 has to turn that off or filter it.
+Rails logs `/mcp/t/[FILTERED]`. kamal-proxy and Thruster log request paths on their own, so both have request logging off (see section 8).
+
+## 8. PWA and deployment
+
+The service worker caches assets (digest URLs, cache first), the icons and `public/offline.html`. Page navigations always go
+to the network, and the offline page shows only when that fails. Reviews and MCP are never cached.
+
+`config/deploy.yml` reads `KAMAL_SERVER` and `APP_HOST` from the environment, so the repository names no server.
+`config.hosts` allows only `APP_HOST` in production.
+
+kamal-proxy cannot leave paths out of its request log. Its container runs with `log-driver: none`. Without proxy logs,
+TLS problems need a temporary reboot with logging (docs/DEPLOY.md). Thruster runs with `LOG_REQUESTS=false`.
+
+Backups: a cron job on the host with `sqlite3 .backup` of the volume's `production.sqlite3` (docs/DEPLOY.md).
+It needs no extra service. Litestream is the upgrade if backups have to be continuous.
+
