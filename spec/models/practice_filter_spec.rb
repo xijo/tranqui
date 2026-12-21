@@ -6,12 +6,12 @@ RSpec.describe PracticeFilter do
   end
 
   it "keeps known directions and normalizes tags" do
-    filter = described_class.from(directions: [ "cloze", "nope", "" ], tags: [ "Lektion 1", "", "lektion-1" ], limit: "50")
+    filter = described_class.parse(directions: [ "cloze", "nope", "" ], tags: [ "Lektion 1", "", "lektion-1" ], limit: "50")
     expect([ filter.directions, filter.tags, filter.limit ]).to eq([ %w[cloze], %w[lektion-1], 50 ])
   end
 
   it "ignores unknown keys" do
-    expect(described_class.from("mode" => "due", "admin" => true).mode).to eq("due")
+    expect(described_class.parse("mode" => "due", "admin" => true).mode).to eq("due")
   end
 
   it "requires a known mode and at least one direction" do

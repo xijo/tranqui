@@ -15,6 +15,6 @@ class User < ApplicationRecord
   before_create -> { self.admin = true }, unless: -> { User.exists? }
 
   def practice_filter
-    PracticeFilter.from(practice_preferences)
+    PracticeFilter.parse(practice_preferences)
   end
 end

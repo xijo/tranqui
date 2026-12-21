@@ -18,7 +18,7 @@ class PracticeFilter
   validates :limit, numericality: { in: 1..200 }
   validate -> { errors.add(:base, "Wähl mindestens eine Richtung.") if directions.empty? }
 
-  def self.from(hash)
+  def self.parse(hash)
     new(hash.to_h.stringify_keys.slice(*attribute_names))
   end
 

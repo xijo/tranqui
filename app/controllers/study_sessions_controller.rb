@@ -17,6 +17,6 @@ class StudySessionsController < ApplicationController
     # The free-practice form sends filter[…], the home buttons only mode and limit.
     def filter
       attributes = params.key?(:filter) ? params.expect(filter: [ :mode, :limit, directions: [], tags: [] ]) : params.permit(:mode, :limit)
-      PracticeFilter.from(attributes.to_h.compact_blank)
+      PracticeFilter.parse(attributes.to_h.compact_blank)
     end
 end
