@@ -7,8 +7,8 @@ ist der Prototyp die Referenz. **Lies ihn zuerst komplett** (`server/cards.ts`, 
 
 ## Produktprinzipien (nicht verhandelbar)
 
-1. **Keine Gängelei.** Keine Streaks, keine Tagesziele, keine Push-Nachrichten, keine Gamification, kein
-   „247 Karten überfällig“. Fällige Karten sind ein Angebot. Standardmäßig holt eine Session 20 Karten.
+1. **Keine Gängelei.** Keine Streaks, keine Tagesziele, keine Gamification, kein „247 Karten überfällig“.
+   Push-Nachrichten gibt es nur als Erinnerung, die der Nutzer selbst einschaltet (siehe Erinnerungen), ohne Zahlen. Fällige Karten sind ein Angebot. Standardmäßig holt eine Session 20 Karten.
 2. **Selbst schreiben statt umdrehen.** Jede Abfrage ist ein Eingabefeld. „Aufdecken“ gibt es nur als Ausweg.
 3. **Eigene Inhalte, schnell rein.** Schnell-Import per Textzeilen und MCP-Tools für Claude.
 4. **Tolerant prüfen, ehrlich bewerten.** Ein fehlender Akzent, ein falscher Artikel oder ein Tippfehler zählt als „fast“ und
@@ -54,6 +54,9 @@ Alle fachlichen Daten sind strikt nach `user` gescoped. Kein Query ohne `Current
 
 ```
 users              email, password_digest                    (Generator)
+                   admin, reminder_rhythm (off|daily|every_other_day|weekdays), reminder_weekdays (json: 0–6),
+                   reminder_time, time_zone, last_reminded_at, speak_answers (bool)
+push_subscriptions user_id, endpoint (unique), p256dh, auth, user_agent, timestamps
 sessions           user_id, ip_address, user_agent           (Generator)
 api_tokens         user_id, name, token_digest, last_used_at, created_at
                    – Token wird nur einmal im Klartext angezeigt, gespeichert wird ein SHA256-Digest
@@ -107,6 +110,14 @@ Regeln, die aus dem Prototyp übernommen werden:
 - **✎ in der Session:** Modal zum Bearbeiten (alle Felder, Tags, Richtungen) mit Pausieren und Löschen (zweistufig,
   kein `confirm()`). Danach geht es mit der aktualisierten Karte weiter, eine pausierte oder gelöschte Karte fliegt aus der Queue.
 
+### Sprachausgabe
+- Web Speech API mit einer `es-ES`-Stimme, komplett im Browser. Ohne passende Stimme wird nichts angezeigt.
+- Lautsprecher-Button in der Auflösung neben der Lösung. Er liest den spanischen Text, bei Lückentexten den ganzen Satz
+  mit den Lösungen. Vor dem Antworten wird nichts vorgelesen, damit die Lösung nicht verraten wird.
+- Einstellung „Lösung automatisch vorlesen“ (`speak_answers`, aus beim Start).
+- **Hörmodus:** in „Frei üben“ die Richtung „Hören (ES→DE)“. Sie nutzt die `es_de`-Items, spielt `es` ab und blendet den
+  Text aus. Buttons: Nochmal hören / Text zeigen (als Ausweg wie „Aufdecken“) / Prüfen ↵.
+
 ### Antwortprüfung
 `reference/prototype/public/check.js` 1:1 portieren, inklusive dieser Regeln: Normalisierung (lowercase, NFC,
 Satzzeichen ¿?¡!.,;: entfernen, Whitespace zusammenfassen), Varianten mit und ohne Klammerinhalt (`(sich) freuen`),
@@ -141,6 +152,22 @@ Zielsprache gilt ein fehlender Artikel als **richtig**. Tippfehler: Levenshtein 
 - **Einstellungen:** API-Tokens anlegen und widerrufen (Name, zuletzt benutzt). Der Token wird nur beim Erzeugen angezeigt,
   zusammen mit der fertigen MCP-Konfiguration als JSON (`mcpServers`-Format) und der geheimen URL für claude.ai.
 
+- **SMTP** für Passwort-Reset und Einladungsmails. Die Einladung kann per Mail gehen oder als Link kopiert werden.
+- **Admin-Ansicht:** Nutzer (E-Mail, angelegt, zuletzt geübt), offene Einladungen. Der Admin kann Einladungen
+  zurückziehen und Nutzer sperren. Ein gesperrter Nutzer verliert seine Sessions und API-Tokens.
+
+### Erinnerungen
+- Aus beim Start. Der Nutzer schaltet sie in den Einstellungen pro Gerät ein (Web Push, VAPID, Gem `web-push`).
+  Auf dem iPhone geht das nur in der installierten PWA. Die Einstellung zeigt das, wenn Push nicht verfügbar ist.
+- **Rhythmus:** täglich, jeden zweiten Tag oder an gewählten Wochentagen (Mehrfachauswahl, ein Tag ergibt wöchentlich),
+  dazu eine Uhrzeit. Die Zeitzone kommt beim Einschalten aus dem Browser.
+- Keine Erinnerung, wenn der Nutzer an dem Tag schon geübt hat. „Jeden zweiten Tag“ erinnert nur, wenn am Vortag weder
+  erinnert noch geübt wurde.
+- Ein fester, ruhiger Text ohne Zahlen („Lust auf ein paar Karten?“). Ein Tipp öffnet die Startseite.
+- Ein wiederkehrender Job (Solid Queue, alle 15 Minuten) verschickt fällige Erinnerungen. Abgelaufene Subscriptions
+  (HTTP 404/410) werden gelöscht.
+- Ausschalten mit einem Klick, auch über einen Link in der Nachricht.
+
 ### MCP-Server (`/mcp`)
 Die Tools werden mit Beschreibungen und Schemas **wie im Prototyp** (`server/mcp.ts`) übernommen, Feldbeschreibungen inklusive. Die sind für Claude
 wichtig. Alle Tools arbeiten nur auf den Daten des Token-Besitzers.
@@ -148,6 +175,8 @@ wichtig. Alle Tools arbeiten nur auf den Daten des Token-Besitzers.
 - `add_cards(cards[])`, max. 200, Duplikate überspringen und melden
 - `search_cards(q?, tags?, kind?, limit?)`
 - `list_tags()`, inklusive Statistik (fällig / neu / heute)
+- `get_recent_mistakes(days?, limit?)`: Reviews mit Ergebnis falsch, fast oder aufgedeckt, mit der eigenen Antwort.
+  Damit kann Claude gezielte Übungssätze schreiben.
 - `get_weak_cards(limit?, tags?)`, inklusive der letzten 3 falschen Antworten pro Item
 - `update_card(id, …)` und `delete_card(id)`
 
@@ -164,6 +193,20 @@ für Verben lieber Lückentexte, kurze Sätze auf A1-Niveau).
 ### PWA
 Rails 8 bringt `app/views/pwa/manifest.json.erb` und `service-worker.js` mit. Manifest und Icons aus dem Prototyp übernehmen.
 Der Service Worker cacht nur Assets und die App-Shell. HTML-Seiten und Reviews laufen immer gegen den Server.
+
+### Schwierige Karten
+- Ab 4 Lapses zeigt das Bearbeiten-Modal einen Hinweis: „Oft vergessen – Notiz ergänzen oder umformulieren?“.
+  Keine automatische Pause.
+
+### Konjugationskarten
+- Eine dritte Art `conjugation`: Infinitiv und Person, gefragt wird die Form (`tener`, nosotros → `tenemos`).
+  Ein Review-Item pro Karte. Format im Schnell-Import, Erkennung und MCP-Schema im Meilenstein entscheiden und in
+  `docs/DECISIONS.md` festhalten.
+
+## Betrieb
+- **Backups außerhalb des Servers:** der tägliche `sqlite3 .backup` wird zusätzlich verschlüsselt auf einen externen
+  Speicher kopiert (restic auf Hetzner Storage Box oder S3). Aufbewahrung 7 Tage, 4 Wochen, 6 Monate. Restore in `docs/DEPLOY.md`.
+- **Uptime-Check** von außen auf `/up` mit Mail an den Betreiber.
 
 ## Nicht-funktional
 - Alle Controller-Actions über `Current.user` gescoped. Ein Test belegt, dass User A keine Karten von User B sieht
@@ -187,7 +230,15 @@ Jeden Meilenstein mit grünen Tests abschließen und committen. Danach kurz zusa
 5. **MCP:** API-Tokens, `/mcp` mit beiden Auth-Varianten, alle Tools, Request-Tests für jedes Tool und für die User-Isolation.
 6. **PWA und Deployment:** Manifest, Icons, Service Worker, Kamal-Deploy mit SQLite-Volume, Backup-Hinweis
    (Litestream oder Cronjob mit `sqlite3 .backup`).
-7. *(optional)* OAuth für MCP, TTS-Button (Web Speech API `es-ES`), Konjugations-Karten, Offline-Reviews.
+7. **Sprache:** Lautsprecher-Button, automatisches Vorlesen als Einstellung, Hörmodus.
+8. **Betrieb und Konten:** Backups außerhalb des Servers, Uptime-Check, SMTP, Einladungen per Mail, Admin-Ansicht
+   mit Sperren. Abschließen, bevor andere Nutzer eingeladen werden.
+9. **Erinnerungen:** Push-Subscriptions, Einstellungen mit Rhythmus und Uhrzeit, wiederkehrender Job, Service Worker
+   mit `push` und `notificationclick`.
+10. **Konjugation und schwierige Karten:** Konjugationskarten (Web, Schnell-Import, MCP), Lapse-Hinweis,
+    MCP-Tool `get_recent_mistakes`.
+11. *(optional)* OAuth für MCP, Offline-Reviews, eine ruhige Statistik je Tag-Label (neu / im Lernen / sicher, ohne Verlauf
+    und ohne Ziele).
 
 ## Definition of Done (pro Feature)
 - Läuft auf einem 390 px breiten Viewport mit einer Hand bedienbar.
