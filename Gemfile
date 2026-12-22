@@ -63,3 +63,4 @@ group :development do
 end
 
 gem "mcp", "~> 1.14"
+gem "web-push", "~> 3.1"

@@ -1,0 +1,63 @@
+<%# user: Current.user. Replaced as a whole after every change, so the page keeps its scroll position. %>
+<section id="practice_settings" class="card mt-4 border border-base-300 bg-base-100">
+  <div class="card-body gap-4">
+    <h2 class="card-title">Üben</h2>
+    <%= form_with model: user, url: settings_path, method: :patch, data: { controller: "autosubmit" } do |form| %>
+      <label class="label cursor-pointer gap-3 whitespace-normal text-base-content">
+        <%= form.check_box :speak_answers, class: "toggle toggle-primary", data: { action: "change->autosubmit#submit" } %>
+        <span>Lösung automatisch vorlesen <span class="block text-sm text-base-content/60">Braucht eine spanische Stimme im Browser oder System.</span></span>
+      </label>
+    <% end %>
+
+    <h3 id="reminders" class="mt-2 font-semibold">Erinnerungen</h3>
+    <div data-controller="push" data-push-key-value="<%= PushSubscription.public_key %>" class="flex flex-col gap-3">
+      <p data-push-target="unsupported" class="text-sm text-base-content/70" hidden>
+        Dieses Gerät kann keine Push-Nachrichten empfangen. Auf dem iPhone geht es in der installierten App:
+        Teilen → Zum Home-Bildschirm, dann Tranqui von dort öffnen.
+      </p>
+      <p data-push-target="denied" class="text-sm text-base-content/70" hidden>
+        Mitteilungen sind für Tranqui blockiert. Erlaube sie in den Einstellungen von Browser oder System.
+      </p>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" class="btn" data-push-target="subscribe" data-action="push#subscribe" hidden>Auf diesem Gerät einschalten</button>
+        <button type="button" class="btn btn-ghost" data-push-target="unsubscribe" data-action="push#unsubscribe" hidden>Auf diesem Gerät ausschalten</button>
+        <span class="text-sm text-base-content/60">
+          <%= user.push_subscriptions.size == 1 ? "1 Gerät" : "#{user.push_subscriptions.size} Geräte" %> eingerichtet
+        </span>
+      </div>
+    </div>
+
+    <% if user.push_subscriptions.any? %>
+      <%= form_with model: user, url: settings_path, method: :patch, class: "flex flex-col gap-3", data: { controller: "autosubmit" } do |form| %>
+        <div class="flex flex-wrap gap-3">
+          <fieldset class="fieldset">
+            <%= form.label :reminder_rhythm, "Rhythmus", class: "fieldset-legend" %>
+            <%= form.select :reminder_rhythm, SettingsHelper::RHYTHM_LABELS.invert, {}, class: "select", data: { action: "change->autosubmit#submit" } %>
+          </fieldset>
+          <% unless user.reminder_rhythm == "off" %>
+            <fieldset class="fieldset">
+              <%= form.label :reminder_time, "Uhrzeit", class: "fieldset-legend" %>
+              <%= form.time_field :reminder_time, value: user.reminder_time, step: 900, class: "input w-32", data: { action: "change->autosubmit#submit" } %>
+            </fieldset>
+          <% end %>
+        </div>
+        <% if user.reminder_rhythm == "weekdays" %>
+          <fieldset class="fieldset">
+            <legend class="fieldset-legend">Tage</legend>
+            <%= hidden_field_tag "user[reminder_weekdays][]", "", id: nil %>
+            <div class="flex flex-wrap gap-2">
+              <% SettingsHelper::WEEKDAY_LABELS.each do |wday, label| %>
+                <%= check_box_tag "user[reminder_weekdays][]", wday, user.reminder_weekdays.include?(wday), id: "user_reminder_weekday_#{wday}",
+                      class: "btn btn-sm rounded-full", aria: { label: label }, data: { action: "change->autosubmit#submit" } %>
+              <% end %>
+            </div>
+          </fieldset>
+        <% end %>
+        <% if user.errors.any? %><p class="text-sm text-error"><%= user.errors.full_messages.to_sentence %></p><% end %>
+        <p class="text-sm text-base-content/60">
+          Keine Erinnerung an Tagen, an denen du schon geübt hast. Zeitzone: <%= user.time_zone %>.
+        </p>
+      <% end %>
+    <% end %>
+  </div>
+</section>

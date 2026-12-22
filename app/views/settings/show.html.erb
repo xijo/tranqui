@@ -11,17 +11,7 @@
     </div>
   </div>
 </section>
-<section class="card mt-4 border border-base-300 bg-base-100">
-  <div class="card-body gap-4">
-    <h2 class="card-title">Üben</h2>
-    <%= form_with model: Current.user, url: settings_path, method: :patch, data: { controller: "autosubmit" } do |form| %>
-      <label class="label cursor-pointer gap-3 whitespace-normal text-base-content">
-        <%= form.check_box :speak_answers, class: "toggle toggle-primary", data: { action: "change->autosubmit#submit" } %>
-        <span>Lösung automatisch vorlesen <span class="block text-sm text-base-content/60">Braucht eine spanische Stimme im Browser oder System.</span></span>
-      </label>
-    <% end %>
-  </div>
-</section>
+<%= render "practice", user: Current.user %>
 <%= render "api_tokens", api_tokens: @api_tokens, api_token: nil %>
 <section class="card mt-4 border border-base-300 bg-base-100">
   <div class="card-body gap-4">

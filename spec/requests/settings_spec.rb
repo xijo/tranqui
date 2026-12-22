@@ -17,4 +17,28 @@ RSpec.describe "Settings" do
     patch settings_path, params: { user: { speak_answers: "0", admin: "1" } }
     expect(user.reload).to have_attributes(speak_answers: false, admin: false)
   end
+
+  it "hides the reminder rhythm until a device is set up" do
+    get settings_path
+    expect(response.body).to include("Auf diesem Gerät einschalten")
+    expect(response.parsed_body.at_css("select[name='user[reminder_rhythm]']")).to be_nil
+  end
+
+  it "changes the reminder rhythm in place" do
+    create(:push_subscription, user:)
+    turbo = { "Accept" => "text/vnd.turbo-stream.html" }
+
+    patch settings_path, params: { user: { reminder_rhythm: "weekdays" } }, headers: turbo
+    expect(response.media_type).to eq("text/vnd.turbo-stream.html")
+    expect(user.reload).to have_attributes(reminder_rhythm: "weekdays", reminder_weekdays: [ 1 ])
+    expect(Nokogiri::HTML5.fragment(response.body).css("input[name='user[reminder_weekdays][]'][checked]").map { it["value"] }).to eq(%w[1])
+
+    patch settings_path, params: { user: { reminder_weekdays: [ "", "2", "6" ], reminder_time: "07:30" } }, headers: turbo
+    expect(user.reload).to have_attributes(reminder_weekdays: [ 2, 6 ], reminder_time: "07:30")
+
+    patch settings_path, params: { user: { reminder_weekdays: [ "" ] } }, headers: turbo
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(response.body).to include("braucht mindestens einen Tag")
+    expect(user.reload.reminder_weekdays).to eq([ 2, 6 ])
+  end
 end

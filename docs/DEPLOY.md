@@ -59,3 +59,15 @@ bin/kamal app boot
 ## Mail
 
 Password reset mails need SMTP settings in `config/environments/production.rb` and the credentials. They are not configured yet.
+
+## Reminders
+
+The VAPID key pair for Web Push is in the credentials (`vapid.public_key`, `vapid.private_key`). A new key pair
+invalidates every subscription, and users have to turn reminders on again.
+
+Solid Queue runs in Puma (`SOLID_QUEUE_IN_PUMA`) and starts `SendRemindersJob` every 15 minutes (`config/recurring.yml`).
+Send one reminder by hand:
+
+```sh
+bin/kamal app exec -i 'bin/rails runner "SendReminder.call(user: User.find_by!(email: ARGV[0]))" <email>'
+```

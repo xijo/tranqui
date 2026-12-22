@@ -4,7 +4,14 @@ class SettingsController < ApplicationController
   end
 
   def update
-    Current.user.update!(params.expect(user: [ :speak_answers ]))
-    redirect_to settings_path, notice: "Gespeichert."
+    user = Current.user
+    saved = user.update(params.expect(user: [ :speak_answers, :reminder_rhythm, :reminder_time, reminder_weekdays: [] ]))
+    respond_to do |format|
+      format.turbo_stream do
+        render turbo_stream: turbo_stream.replace("practice_settings", partial: "settings/practice", locals: { user: }),
+          status: saved ? :ok : :unprocessable_content
+      end
+      format.html { redirect_to settings_path, saved ? { notice: "Gespeichert." } : { alert: user.errors.full_messages.to_sentence } }
+    end
   end
 end

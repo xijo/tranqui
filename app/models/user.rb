@@ -7,13 +7,26 @@ class User < ApplicationRecord
   has_many :review_items, through: :cards
   has_many :study_sessions, dependent: :destroy
   has_many :api_tokens, dependent: :delete_all
+  has_many :push_subscriptions, dependent: :delete_all
 
   normalizes :email, with: ->(e) { e.strip.downcase }
 
   validates :email, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
   validates :password, length: { minimum: 8 }, allow_nil: true
+  validates :reminder_rhythm, inclusion: { in: Reminder::RHYTHMS }
+  validates :reminder_time, format: { with: /\A([01]\d|2[0-3]):[0-5]\d\z/ }
+  validates :time_zone, inclusion: { in: ->(_) { TZInfo::Timezone.all_identifiers } }
+  validate -> { errors.add(:reminder_weekdays, "braucht mindestens einen Tag") if reminder_weekdays.empty? },
+    if: -> { reminder_rhythm == "weekdays" }
 
   before_create -> { self.admin = true }, unless: -> { User.exists? }
+  before_validation -> { self.reminder_weekdays = [ 1 ] },
+    if: -> { reminder_rhythm_changed? && reminder_rhythm == "weekdays" && reminder_weekdays.empty? }
+
+  # Weekday numbers as in Date#wday, 0 is Sunday.
+  def reminder_weekdays=(values)
+    super(Array(values).compact_blank.map(&:to_i).select { it.between?(0, 6) }.uniq.sort)
+  end
 
   def practice_filter
     PracticeFilter.parse(practice_preferences)

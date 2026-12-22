@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_22_071639) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_22_072912) do
   create_table "api_tokens", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "name", null: false
@@ -53,6 +53,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_071639) do
     t.index ["created_by_id"], name: "index_invitations_on_created_by_id"
     t.index ["token"], name: "index_invitations_on_token", unique: true
     t.index ["used_by_id"], name: "index_invitations_on_used_by_id"
+  end
+
+  create_table "push_subscriptions", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "endpoint", null: false
+    t.string "p256dh", null: false
+    t.string "auth", null: false
+    t.string "user_agent"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["endpoint"], name: "index_push_subscriptions_on_endpoint", unique: true
+    t.index ["user_id"], name: "index_push_subscriptions_on_user_id"
   end
 
   create_table "review_items", force: :cascade do |t|
@@ -124,6 +136,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_071639) do
     t.boolean "admin", default: false, null: false
     t.json "practice_preferences", default: {}, null: false
     t.boolean "speak_answers", default: false, null: false
+    t.string "reminder_rhythm", default: "off", null: false
+    t.json "reminder_weekdays", default: [], null: false
+    t.string "reminder_time", default: "18:00", null: false
+    t.string "time_zone", default: "Europe/Berlin", null: false
+    t.datetime "last_reminded_at"
     t.index ["email"], name: "index_users_on_email", unique: true
   end
 
@@ -133,6 +150,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_071639) do
   add_foreign_key "cards", "users", on_delete: :cascade
   add_foreign_key "invitations", "users", column: "created_by_id"
   add_foreign_key "invitations", "users", column: "used_by_id"
+  add_foreign_key "push_subscriptions", "users"
   add_foreign_key "review_items", "cards", on_delete: :cascade
   add_foreign_key "review_logs", "review_items", on_delete: :cascade
   add_foreign_key "review_logs", "study_sessions", on_delete: :nullify

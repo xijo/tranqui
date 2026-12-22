@@ -8,6 +8,9 @@ Rails.application.routes.draw do
   resource :quick_import, only: %i[ new create ]
   resource :backup, only: %i[ show create ]
   resources :api_tokens, only: %i[ create destroy ]
+  resource :push_subscription, only: %i[ create destroy ] do
+    post :off
+  end
   resources :study_sessions, only: %i[ create show ] do
     resources :reviews, only: :create
   end

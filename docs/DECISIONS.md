@@ -90,3 +90,16 @@ The listening direction `listen` is a practice filter option and quizzes the `es
 schedule, so a card is never asked twice in one session. When `es_de` and `listen` are both chosen, listening wins.
 
 iOS speaks only after a tap in the page. The first listening card of a session can stay silent until "Nochmal hören".
+
+## 10. Reminders: Web Push from a recurring job
+
+Reminders use Web Push with the gem `web-push` and a VAPID key pair in the credentials. A device is a
+`push_subscription`. The rhythm, time and time zone belong to the user and apply to all devices. The first device
+turns the rhythm on (daily, 18:00), and the browser supplies the time zone.
+
+`SendRemindersJob` runs every 15 minutes and asks `Reminder#due?`. It sends within two hours after the chosen time,
+so a server that was down does not remind at night. A day with a review counts as practised.
+
+The notification has an action "Erinnerungen ausschalten". The service worker posts the subscription's endpoint to
+`/push_subscription/off`, which needs no session: the endpoint is a secret known only to the browser and the server.
+iOS shows no notification actions, so there the switch is in Einstellungen.
