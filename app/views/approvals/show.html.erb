@@ -1,0 +1,6 @@
+<% content_for :title, "Wartet auf Freischaltung · Tranqui" %>
+<%= render layout: "shared/auth_card", locals: { title: "Fast geschafft", icon_name: :calm } do %>
+  <p>Dein Konto <b><%= Current.user.email %></b> wartet auf Freischaltung.</p>
+  <p class="text-base-content/70">Sobald ein Admin es freigeschaltet hat, kannst du loslegen. Schau einfach später wieder vorbei.</p>
+  <%= button_to "Abmelden", session_path, method: :delete, class: "btn btn-ghost" %>
+<% end %>

@@ -40,14 +40,14 @@ async function cacheFirst(request) {
 }
 
 self.addEventListener("push", (event) => {
-  const { title, body, url } = event.data?.json() ?? {}
+  const { title, body, url, kind } = event.data?.json() ?? {}
   event.waitUntil(
     self.registration.showNotification(title || "Tranqui", {
       body,
       icon: "/icon-192.png",
-      tag: "reminder",
+      tag: kind || "reminder",
       data: { url: url || "/" },
-      actions: [{ action: "off", title: "Erinnerungen ausschalten" }],
+      actions: kind === "admin" ? [] : [{ action: "off", title: "Erinnerungen ausschalten" }],
     })
   )
 })

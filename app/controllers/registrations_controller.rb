@@ -4,7 +4,6 @@ class RegistrationsController < ApplicationController
     with: -> { redirect_to new_registration_path, alert: "Zu viele Versuche. Bitte später noch mal." }
 
   before_action :set_invitation
-  before_action :require_open_registration
 
   def new
     @user = User.new
@@ -16,18 +15,14 @@ class RegistrationsController < ApplicationController
 
     if result.success?
       start_new_session_for @user
-      redirect_to root_path, notice: "Willkommen bei Tranqui!"
+      @user.approved? ? redirect_to(root_path, notice: "Willkommen bei Tranqui!") : redirect_to(approval_path)
     else
-      render :new, status: :unprocessable_entity
+      render :new, status: :unprocessable_content
     end
   end
 
   private
     def set_invitation
       @invitation = Invitation.find_usable(params[:invitation])
-    end
-
-    def require_open_registration
-      render :closed, status: :forbidden unless Registration.open? || @invitation
     end
 end

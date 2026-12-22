@@ -8,7 +8,7 @@ The Node prototype in `reference/prototype/` is the functional reference.
 ```bash
 bin/setup          # installs gems, prepares the database, builds the CSS
 bin/dev            # http://localhost:3000, rebuilds the CSS on change
-REGISTRATION_OPEN=true bin/dev   # allow sign-up without invitation
+bin/rails invitations:create      # prints a sign-up link
 ```
 
 ## Tests

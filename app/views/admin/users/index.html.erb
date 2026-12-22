@@ -1,0 +1,83 @@
+<% content_for :title, "Verwaltung · Tranqui" %>
+<% content_for :nav, "settings" %>
+<section class="card border border-base-300 bg-base-100">
+  <div class="card-body gap-4">
+    <h1 class="card-title text-2xl">Verwaltung</h1>
+    <p class="text-sm text-base-content/70">Neue Konten warten nach der Anmeldung auf Freischaltung. Mit einem Einladungslink geht es sofort. Sperren beendet alle Sitzungen, API-Tokens und Erinnerungen der Person. Karten und Lernstand bleiben erhalten.</p>
+    <% if @pending.any? %>
+      <h2 class="font-semibold">Wartet auf Freischaltung (<%= @pending.size %>)</h2>
+      <ul id="pending_users" class="list -mx-4 rounded-box bg-warning/10">
+        <% @pending.each do |user| %>
+          <li id="<%= dom_id(user) %>" class="list-row items-center">
+            <div class="list-col-grow min-w-0">
+              <p class="font-semibold break-all"><%= user.email %></p>
+              <p class="text-xs text-base-content/60">angemeldet <%= l user.created_at, format: :short %></p>
+            </div>
+            <%= button_to "Ablehnen", admin_user_approval_path(user), method: :delete, class: "btn btn-ghost btn-sm text-error",
+                  data: { controller: "arm", action: "arm#confirm", arm_label_value: "Wirklich löschen?" } %>
+            <%= button_to "Freischalten", admin_user_approval_path(user), class: "btn btn-primary btn-sm" %>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+    <h2 class="font-semibold">Konten (<%= @users.size %>)</h2>
+    <ul class="list -mx-4">
+      <% @users.each do |user| %>
+        <li id="<%= dom_id(user) %>" class="list-row items-center">
+          <div class="list-col-grow min-w-0">
+            <p class="flex flex-wrap items-center gap-1.5 font-semibold break-all">
+              <%= user.email %>
+              <% if user.admin? %><span class="badge badge-xs badge-soft badge-primary">Admin</span><% end %>
+              <% if user.blocked? %><span class="badge badge-xs badge-soft badge-error">gesperrt</span><% end %>
+            </p>
+            <p class="text-xs text-base-content/60">
+              seit <%= l user.created_at.to_date %> · <%= @card_counts.fetch(user.id, 0) %> Karten ·
+              <%= (practiced = @last_practiced[user.id]) ? "zuletzt geübt #{l practiced.to_date}" : "noch nie geübt" %>
+            </p>
+          </div>
+          <% if user.blocked? %>
+            <%= button_to "Entsperren", admin_user_block_path(user), method: :delete, class: "btn btn-ghost btn-sm" %>
+          <% elsif user != Current.user %>
+            <%= button_to "Sperren", admin_user_block_path(user), class: "btn btn-ghost btn-sm text-error",
+                  data: { controller: "arm", action: "arm#confirm", arm_label_value: "Wirklich sperren?" } %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  </div>
+</section>
+
+<section id="invitations" class="card mt-4 border border-base-300 bg-base-100">
+  <div class="card-body gap-4">
+    <h2 class="card-title"><%= icon :invitation, size: 6 %> Einladungen</h2>
+    <p class="text-sm text-base-content/70">Ein Link gilt <%= Invitation::VALIDITY.in_days.to_i %> Tage und für genau ein Konto.</p>
+    <%= form_with model: Invitation.new, url: admin_invitations_path, class: "join w-full" do |form| %>
+      <%= form.text_field :note, placeholder: "Für wen? (z.B. Anna)", maxlength: 100, aria: { label: "Für wen" }, class: "input join-item min-w-0 flex-1" %>
+      <%= form.button "Neue Einladung", class: "btn btn-primary join-item" %>
+    <% end %>
+    <% if @invitations.any? %>
+      <ul class="list -mx-4">
+        <% @invitations.each do |invitation| %>
+          <li id="<%= dom_id(invitation) %>" class="list-row items-center">
+            <div class="list-col-grow min-w-0">
+              <% if invitation.note %><p class="font-semibold"><%= invitation.note %></p><% end %>
+              <% if invitation.used? %>
+                <p class="text-sm">Benutzt von <%= invitation.used_by&.email || "gelöschtem Konto" %>, <%= l invitation.used_at.to_date %></p>
+              <% elsif invitation.expired? %>
+                <p class="text-sm text-base-content/60">Abgelaufen am <%= l invitation.expires_at.to_date %></p>
+              <% else %>
+                <%= render "shared/copy_field", label: "Einladungslink, gültig bis #{l invitation.expires_at.to_date}",
+                      value: new_registration_url(invitation: invitation.token) %>
+              <% end %>
+            </div>
+            <% unless invitation.used? %>
+              <%= button_to admin_invitation_path(invitation), method: :delete, class: "btn btn-ghost btn-sm btn-square", title: "Löschen", aria: { label: "Einladung löschen" } do %><%= icon :delete, size: 5 %><% end %>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="text-base-content/60">Noch keine Einladungen.</p>
+    <% end %>
+  </div>
+</section>

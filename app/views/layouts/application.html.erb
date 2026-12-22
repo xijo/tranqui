@@ -27,12 +27,17 @@
       <%= link_to root_path, class: "flex flex-1 items-center gap-2 text-lg font-extrabold tracking-tight text-primary" do %>
         <%= icon :logo, size: 7 %> ¡Tranqui!
       <% end %>
-      <% if authenticated? %>
+      <% if authenticated? && Current.user.approved? %>
         <nav class="flex gap-1">
           <%= nav_link "Üben", root_path, :home, icon: :practice %>
           <%= nav_link "Karten", cards_path, :cards, icon: :cards %>
           <%= nav_link "Hinzufügen", new_quick_import_path, :quick_imports, icon: :add, title: "Hinzufügen" %>
-          <%= nav_link "Einstellungen", settings_path, :settings, icon: :settings, title: "Einstellungen" %>
+          <span class="indicator">
+            <% if Current.user.admin? && (pending = User.pending.count).positive? %>
+              <span class="indicator-item badge badge-xs badge-warning" title="<%= pending %> warten auf Freischaltung"><%= pending %></span>
+            <% end %>
+            <%= nav_link "Einstellungen", settings_path, :settings, icon: :settings, title: "Einstellungen" %>
+          </span>
         </nav>
       <% end %>
     </header>

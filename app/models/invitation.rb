@@ -1,10 +1,14 @@
 class Invitation < ApplicationRecord
   VALIDITY = 14.days
 
-  belongs_to :created_by, class_name: "User"
+  # Without created_by, it was created on the console (bin/rails invitations:create).
+  belongs_to :created_by, class_name: "User", optional: true
   belongs_to :used_by, class_name: "User", optional: true
 
   has_secure_token :token, length: 32
+
+  normalizes :note, with: ->(note) { note.strip.presence }
+  validates :note, length: { maximum: 100 }
 
   before_validation -> { self.expires_at ||= VALIDITY.from_now }, on: :create
 
@@ -22,7 +26,8 @@ class Invitation < ApplicationRecord
     expires_at.past?
   end
 
+  # Atomic, so two sign-ups racing for one link cannot both succeed. Returns false when the link is no longer usable.
   def redeem!(user)
-    update!(used_at: Time.current, used_by: user)
+    self.class.usable.where(id:).update_all(used_at: Time.current, used_by_id: user.id) == 1
   end
 end

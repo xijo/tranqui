@@ -9,6 +9,10 @@ class User < ApplicationRecord
   has_many :api_tokens, dependent: :delete_all
   has_many :push_subscriptions, dependent: :delete_all
 
+  scope :unblocked, -> { where(blocked_at: nil) }
+  scope :pending, -> { unblocked.where(approved_at: nil) }
+  scope :active, -> { unblocked.where.not(approved_at: nil) }
+
   normalizes :email, with: ->(e) { e.strip.downcase }
 
   validates :email, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
@@ -19,13 +23,22 @@ class User < ApplicationRecord
   validate -> { errors.add(:reminder_weekdays, "braucht mindestens einen Tag") if reminder_weekdays.empty? },
     if: -> { reminder_rhythm == "weekdays" }
 
-  before_create -> { self.admin = true }, unless: -> { User.exists? }
+  # Only an approved first account (console invitation) becomes admin, so a stranger cannot claim a new server.
+  before_create -> { self.admin = true }, if: -> { approved? && !User.exists? }
   before_validation -> { self.reminder_weekdays = [ 1 ] },
     if: -> { reminder_rhythm_changed? && reminder_rhythm == "weekdays" && reminder_weekdays.empty? }
 
   # Weekday numbers as in Date#wday, 0 is Sunday.
   def reminder_weekdays=(values)
     super(Array(values).compact_blank.map(&:to_i).select { it.between?(0, 6) }.uniq.sort)
+  end
+
+  def blocked?
+    blocked_at.present?
+  end
+
+  def approved?
+    approved_at.present?
   end
 
   def practice_filter

@@ -30,8 +30,6 @@ env:
     SOLID_QUEUE_IN_PUMA: true
     # Thruster would log request paths as well. Rails logs requests with the MCP token filtered.
     LOG_REQUESTS: false
-    # Set to "true" for the first sign-up (becomes admin), then remove and use invitations.
-    REGISTRATION_OPEN: false
 
 aliases:
   console: app exec --interactive --reuse "bin/rails console"

@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe "Push subscriptions" do
   let(:user) { create(:user) }
-  let(:endpoint) { "https://push.example.com/send/abc" }
+  let(:endpoint) { "https://fcm.googleapis.com/fcm/send/abc" }
   let(:keys) { { p256dh: "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQ", auth: "tBHItJI5svbpez7KI4CCXg" } }
 
   def subscribe(time_zone: "America/New_York")
@@ -17,6 +17,17 @@ RSpec.describe "Push subscriptions" do
     expect(response.body).to include("1 Gerät eingerichtet")
     expect(user.push_subscriptions.sole).to have_attributes(endpoint:, p256dh: keys[:p256dh], auth: keys[:auth])
     expect(user.reload).to have_attributes(reminder_rhythm: "daily", time_zone: "America/New_York")
+  end
+
+  it "accepts only endpoints of the browsers' push services" do
+    sign_in_as user
+    [ "https://evil.example.com/x", "https://fcm.googleapis.com.evil.example.com/x", "http://fcm.googleapis.com/x",
+      "https://fcm.googleapis.com:8443/x", "https://169.254.169.254/x" ].each do |bad|
+      post push_subscription_path, params: { endpoint: bad, keys: }, as: :json
+      expect(response).to have_http_status(:unprocessable_content)
+    end
+    expect(user.push_subscriptions).to be_empty
+    expect(PushSubscription.push_service?("https://wns2-par02p.notify.windows.com/w/?token=x")).to be(true)
   end
 
   it "keeps the chosen rhythm and ignores unknown time zones" do
@@ -51,7 +62,7 @@ RSpec.describe "Push subscriptions" do
     expect(response).to have_http_status(:no_content)
     expect(user.reload.reminder_rhythm).to eq("off")
 
-    post off_push_subscription_path, params: { endpoint: "https://push.example.com/unknown" }, as: :json
+    post off_push_subscription_path, params: { endpoint: "https://fcm.googleapis.com/fcm/send/unknown" }, as: :json
     expect(response).to have_http_status(:no_content)
   end
 end

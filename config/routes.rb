@@ -2,7 +2,15 @@ Rails.application.routes.draw do
   resource :session
   resources :passwords, param: :token
   resource :registration, only: %i[ new create ]
-  resources :invitations, only: %i[ index create destroy ]
+  resource :approval, only: :show
+  namespace :admin do
+    root "users#index"
+    resources :users, only: [] do
+      resource :block, only: %i[ create destroy ]
+      resource :approval, only: %i[ create destroy ]
+    end
+    resources :invitations, only: %i[ create destroy ]
+  end
   resource :settings, only: %i[ show update ]
   resources :cards, only: %i[ index edit update destroy ]
   resource :quick_import, only: %i[ new create ]

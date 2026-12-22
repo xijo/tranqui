@@ -36,4 +36,10 @@ RSpec.describe "Backups" do
     post backup_path, params: { file: }
     expect(flash[:alert]).to eq("Die Datei ist kein gültiges JSON.")
   end
+
+  it "refuses files over 10 MB" do
+    file = Rack::Test::UploadedFile.new(StringIO.new(" " * (10.megabytes + 1)), "application/json", original_filename: "x.json")
+    post backup_path, params: { file: }
+    expect(flash[:alert]).to eq("Die Datei ist größer als 10 MB.")
+  end
 end

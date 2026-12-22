@@ -20,7 +20,7 @@ class ApiToken < ApplicationRecord
   def self.authenticate(token, now: Time.current)
     return if token.blank?
 
-    find_by(token_digest: digest(token))&.tap { it.used!(now) }
+    joins(:user).merge(User.active).find_by(token_digest: digest(token))&.tap { it.used!(now) }
   end
 
   def used!(now = Time.current)

@@ -147,15 +147,19 @@ Zielsprache gilt ein fehlender Artikel als **richtig**. Tippfehler: Levenshtein 
 
 ### Konten
 - Login und Logout sowie Passwort-Reset aus dem Generator.
-- **Registrierung:** ein eigener Controller. Sie ist nur offen, wenn `REGISTRATION_OPEN=true` gesetzt ist, sonst nur per Einladungslink
-  (`invitations`: Token, Ablauf, verbraucht). Einladungen legt ein Admin an (`users.admin` boolean, der erste User wird
-  Admin).
+- **Registrierung:** ein eigener Controller, offen für alle. Ein neues Konto wartet auf Freischaltung (`users.approved_at`)
+  und sieht bis dahin nur eine Warteseite und „Abmelden“. Admins bekommen eine Push-Nachricht und schalten in der
+  Verwaltung frei oder lehnen ab (löscht das Konto). Mit Einladungslink (`invitations`: Token, Notiz, Ablauf, verbraucht)
+  ist das Konto sofort freigeschaltet. Admin wird nur das erste Konto mit einer Einladung von der Konsole
+  (`bin/rails invitations:create`). Eine Mail bei Freischaltung kommt mit SMTP.
 - **Einstellungen:** API-Tokens anlegen und widerrufen (Name, zuletzt benutzt). Der Token wird nur beim Erzeugen angezeigt,
   zusammen mit der fertigen MCP-Konfiguration als JSON (`mcpServers`-Format) und der geheimen URL für claude.ai.
 
 - **SMTP** für Passwort-Reset und Einladungsmails. Die Einladung kann per Mail gehen oder als Link kopiert werden.
-- **Admin-Ansicht:** Nutzer (E-Mail, angelegt, zuletzt geübt), offene Einladungen. Der Admin kann Einladungen
-  zurückziehen und Nutzer sperren. Ein gesperrter Nutzer verliert seine Sessions und API-Tokens.
+- **Admin-Ansicht** (Einstellungen → Verwaltung): wartende Anmeldungen, Nutzer (E-Mail, angelegt, Karten,
+  zuletzt geübt) und Einladungen. Der Admin schaltet frei oder lehnt ab, legt Einladungen an und zieht sie zurück und
+  sperrt und entsperrt Nutzer. Wartende Anmeldungen zeigt ein Badge an „Einstellungen“. Ein gesperrter Nutzer kann sich nicht
+  anmelden und verliert Sessions, API-Tokens, Push-Geräte und offene Einladungen. Karten und Lernstand bleiben.
 
 ### Erinnerungen
 - Aus beim Start. Der Nutzer schaltet sie in den Einstellungen pro Gerät ein (Web Push, VAPID, Gem `web-push`).

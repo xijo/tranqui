@@ -34,6 +34,12 @@ RSpec.describe "Quick import" do
     expect(user.cards.sole).to have_attributes(kind: "conjugation", de: "sein", hint: "unregelmäßig")
   end
 
+  it "refuses more than 1000 lines at once" do
+    post quick_import_path, params: { text: "a = b\n" * 1001 }
+    expect(flash[:alert]).to eq("Höchstens 1000 Zeilen auf einmal.")
+    expect(user.cards).to be_empty
+  end
+
   it "refuses text without a valid line" do
     post quick_import_path, params: { text: "# nur ein Kommentar\nkaputt" }
     expect(flash[:alert]).to eq("Keine gültige Zeile.")

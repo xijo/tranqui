@@ -12,8 +12,14 @@ RSpec.describe RegisterUser do
     expect(invitation.reload.used_by).to eq(result.user)
   end
 
-  it "works without an invitation" do
-    expect(described_class.call(params:, invitation: nil)).to be_success
+  it "fails when the invitation was used in the meantime" do
+    invitation = create(:invitation)
+    Invitation.find(invitation.id).redeem!(invitation.created_by)
+
+    result = described_class.call(params:, invitation:)
+    expect(result).to be_failure
+    expect(result.user.errors.full_messages).to eq([ "Die Einladung wurde gerade schon benutzt." ])
+    expect(User.where(email: "new@example.com")).not_to exist
   end
 
   it "fails on invalid data and keeps the invitation unused" do

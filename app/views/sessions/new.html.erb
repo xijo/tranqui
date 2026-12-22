@@ -8,7 +8,6 @@
     <%= form.button "Anmelden", class: "btn btn-primary mt-4" %>
   <% end %>
   <p class="text-sm text-base-content/70">
-    <%= link_to "Passwort vergessen?", new_password_path, class: "link" %>
-    <% if Registration.open? %> · <%= link_to "Konto anlegen", new_registration_path, class: "link" %><% end %>
+    <%= link_to "Passwort vergessen?", new_password_path, class: "link" %> · <%= link_to "Konto anlegen", new_registration_path, class: "link" %>
   </p>
 <% end %>

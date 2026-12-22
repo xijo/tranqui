@@ -12,7 +12,7 @@ RSpec.describe SendReminder do
       expect(user.reload.last_reminded_at).to eq(Time.current)
     end
     expect(WebPush).to have_received(:payload_send).with(hash_including(endpoint: phone.endpoint,
-      message: { title: "Tranqui", body: "Lust auf ein paar Karten?", url: "/" }.to_json)).once
+      message: { title: "Tranqui", body: "Lust auf ein paar Karten?", url: "/", kind: "reminder" }.to_json)).once
   end
 
   it "drops subscriptions the push service no longer knows" do

@@ -2,6 +2,9 @@
 <%= render layout: "shared/auth_card", locals: { title: "Konto anlegen", icon_name: :welcome } do %>
   <%= form_with model: @user, url: registration_path, class: "fieldset gap-1" do |form| %>
     <%= hidden_field_tag :invitation, @invitation.token if @invitation %>
+    <p class="mb-2 text-sm text-base-content/70">
+      <%= @invitation ? "Mit deiner Einladung kannst du sofort loslegen." : "Nach der Anmeldung schaltet ein Admin dein Konto frei." %>
+    </p>
     <% if @user.errors.any? %>
       <div class="alert alert-error alert-soft mb-2" role="alert">
         <ul class="list-disc pl-4">

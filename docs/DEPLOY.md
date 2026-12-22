@@ -17,10 +17,10 @@ export KAMAL_SERVER=203.0.113.10 APP_HOST=tranqui.example.org
 
 ## First deploy
 
-1. Set `REGISTRATION_OPEN: true` in `config/deploy.yml`.
-2. `bin/kamal setup`
-3. Open `https://$APP_HOST/registration/new` and sign up. The first account becomes admin.
-4. Set `REGISTRATION_OPEN: false` and run `bin/kamal deploy`. Invite others from Einstellungen → Einladungen.
+1. `bin/kamal setup`
+2. Create the first invitation: `bin/kamal app exec 'bin/rails invitations:create'`. It prints the link.
+3. Open the link and sign up. The first account with this invitation becomes admin. Others can sign up and wait for your approval.
+4. Invite others from Einstellungen → Verwaltung.
 
 Later deploys: `bin/kamal deploy`. Migrations run on boot (`bin/docker-entrypoint`).
 

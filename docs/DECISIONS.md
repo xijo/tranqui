@@ -20,11 +20,17 @@ Rejected:
 
 Risk: `nagori-fsrs` is a 0.1 native gem with one maintainer. The app only uses `Scheduler.next` and `Scheduler.preview`, so a replacement stays local to `app/models/scheduler/`.
 
-## 2. Registration bootstrap
+## 2. Registration and approval
 
-Registration needs `REGISTRATION_OPEN=true` or a valid invitation. The first user ever created becomes admin.
-For a fresh server: deploy with `REGISTRATION_OPEN=true`, sign up, set it back to `false`, then invite others from Einstellungen → Einladungen.
-Invitations are valid for 14 days and for one account.
+Anyone can sign up. The account waits for approval (`users.approved_at` is empty): it sees only a waiting page and
+sign-out, and API tokens and push do not work for it. Admins get a push notice and approve or reject (delete) it in
+Einstellungen → Verwaltung.
+
+An invitation link approves the account at once. Invitations are valid for 14 days and for one account, and redeeming
+one is a single conditional update, so two sign-ups with the same link cannot both succeed.
+
+The first account becomes admin only when it signs up approved, i.e. with an invitation from the console
+(`bin/rails invitations:create`). Without that, a stranger could claim a new server by signing up first.
 
 ## 3. Time zone
 
@@ -112,3 +118,13 @@ no extra code. `Card::Conjugation` parses the text. A table needs exactly six fo
 
 One card is one review item and is asked as a whole table, so FSRS schedules the verb and tense together.
 `add_conjugations` takes structured forms, because Claude fills six fields more reliably than it writes the text format.
+
+## 12. Admin and hardening
+
+Einstellungen → Verwaltung lists all accounts and invitations, the one place that queries beyond `Current.user`.
+Blocking sets `users.blocked_at` and deletes the user's sessions, API tokens, push subscriptions and open invitations.
+Sign-in and the session cookie check `User.unblocked`, API tokens `User.active` (approved and unblocked). Cards and progress stay, so unblocking is enough to restore an account.
+
+The content security policy allows only this host. Importmap and Turbo get a nonce that is stable per session.
+The server posts reminders to subscription endpoints, so they must be HTTPS URLs of a known push service
+(FCM, Mozilla, Apple, Windows). Quick import takes at most 1000 lines, a JSON import at most 10 MB.

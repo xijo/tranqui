@@ -3,12 +3,19 @@ module Authentication
 
   included do
     before_action :require_authentication
+    before_action :require_approval
     helper_method :authenticated?
   end
 
   class_methods do
     def allow_unauthenticated_access(**options)
       skip_before_action :require_authentication, **options
+      skip_before_action :require_approval, **options
+    end
+
+    # For pages an account waiting for approval may see (the waiting page, sign-out).
+    def allow_unapproved_access(**options)
+      skip_before_action :require_approval, **options
     end
   end
 
@@ -26,7 +33,11 @@ module Authentication
     end
 
     def find_session_by_cookie
-      Session.find_by(id: cookies.signed[:session_id]) if cookies.signed[:session_id]
+      Session.joins(:user).merge(User.unblocked).find_by(id: cookies.signed[:session_id]) if cookies.signed[:session_id]
+    end
+
+    def require_approval
+      redirect_to approval_path unless Current.user.approved?
     end
 
     def request_authentication
