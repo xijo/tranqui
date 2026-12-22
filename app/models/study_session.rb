@@ -24,6 +24,14 @@ class StudySession < ApplicationRecord
     save!
   end
 
+  def listen?
+    Array(filter["directions"]).include?("listen")
+  end
+
+  def listening_to?(item)
+    listen? && item.es_de?
+  end
+
   def finished?
     finished_at.present?
   end

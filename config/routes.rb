@@ -3,7 +3,7 @@ Rails.application.routes.draw do
   resources :passwords, param: :token
   resource :registration, only: %i[ new create ]
   resources :invitations, only: %i[ index create destroy ]
-  resource :settings, only: :show
+  resource :settings, only: %i[ show update ]
   resources :cards, only: %i[ index edit update destroy ]
   resource :quick_import, only: %i[ new create ]
   resource :backup, only: %i[ show create ]

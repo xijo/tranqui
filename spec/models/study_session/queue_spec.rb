@@ -22,6 +22,11 @@ RSpec.describe StudySession::Queue do
     expect(ids).to include(*due_card.review_item_ids)
   end
 
+  it "picks es_de items for listening" do
+    card = create(:card, user:, es: "el perro")
+    expect(build(directions: %w[listen])).to eq(card.review_items.where(direction: "es_de").ids)
+  end
+
   it "limits due mode to the session size" do
     3.times { create(:card, user:, es: "palabra #{it}", directions: %w[de_es]).review_items.each { make_due(it) } }
     expect(build(mode: "due", limit: 2).size).to eq(2)

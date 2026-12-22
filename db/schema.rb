@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_234207) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_22_071639) do
   create_table "api_tokens", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "name", null: false
@@ -123,6 +123,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_234207) do
     t.datetime "updated_at", null: false
     t.boolean "admin", default: false, null: false
     t.json "practice_preferences", default: {}, null: false
+    t.boolean "speak_answers", default: false, null: false
     t.index ["email"], name: "index_users_on_email", unique: true
   end
 

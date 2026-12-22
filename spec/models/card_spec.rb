@@ -105,4 +105,8 @@ RSpec.describe Card, "cloze display" do
     expect(card.display_es).to eq("Yo tengo dos hermanos.")
     expect(build(:card, es: "el perro").display_es).to eq("el perro")
   end
+
+  it "speaks alternatives as a list" do
+    expect(build(:card, es: "el coche; el carro").spoken_es).to eq("el coche, el carro")
+  end
 end

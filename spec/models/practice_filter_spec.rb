@@ -10,6 +10,12 @@ RSpec.describe PracticeFilter do
     expect([ filter.directions, filter.tags, filter.limit ]).to eq([ %w[cloze], %w[lektion-1], 50 ])
   end
 
+  it "quizzes es_de items by ear when listening is chosen" do
+    filter = described_class.parse(directions: %w[es_de listen cloze])
+    expect([ filter.listen?, filter.item_directions ]).to eq([ true, %w[es_de cloze] ])
+    expect(described_class.new.listen?).to be(false)
+  end
+
   it "ignores unknown keys" do
     expect(described_class.parse("mode" => "due", "admin" => true).mode).to eq("due")
   end

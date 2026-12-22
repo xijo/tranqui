@@ -14,7 +14,8 @@ module ApplicationHelper
     password: "1F511",
     welcome: "1F44B",
     success: "2705",
-    warning: "26A0"
+    warning: "26A0",
+    speak: "1F50A"
   }.freeze
 
   # Literal class names, so Tailwind finds them when scanning this file.

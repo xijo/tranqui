@@ -64,6 +64,11 @@ class Card < ApplicationRecord
     cloze? ? self.class.cloze_parts(es).sum("") { |type, text| type == :gap ? self.class.first_gap_alternative(text) : text } : es
   end
 
+  # What the speaker reads: the Spanish side with filled gaps and alternatives as a list.
+  def spoken_es
+    display_es.split(";").map(&:strip).compact_blank.join(", ")
+  end
+
   def tag_names
     @tag_names || tags.map(&:name).sort
   end

@@ -79,3 +79,14 @@ TLS problems need a temporary reboot with logging (docs/DEPLOY.md). Thruster run
 Backups: a cron job on the host with `sqlite3 .backup` of the volume's `production.sqlite3` (docs/DEPLOY.md).
 It needs no extra service. Litestream is the upgrade if backups have to be continuous.
 
+
+## 9. Speech: Web Speech API, listening on es_de items
+
+Speech runs in the browser with `speechSynthesis` and the first `es-ES` voice, falling back to any `es-*` voice. It needs
+no server and no audio files. Browsers without a Spanish voice show no speaker buttons, and a listening prompt shows its
+text after 1.5 s.
+
+The listening direction `listen` is a practice filter option and quizzes the `es_de` items by ear. Both share one
+schedule, so a card is never asked twice in one session. When `es_de` and `listen` are both chosen, listening wins.
+
+iOS speaks only after a tap in the page. The first listening card of a session can stay silent until "Nochmal hören".

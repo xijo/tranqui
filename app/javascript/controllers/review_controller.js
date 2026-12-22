@@ -56,6 +56,7 @@ export default class extends Controller {
     this.askTarget.hidden = true
     this.answerTarget.hidden = false
     this.ratingButton(this.suggested ?? 3).focus()
+    this.dispatch("revealed")
   }
 
   showGaps(answers, checks) {

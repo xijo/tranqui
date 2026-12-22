@@ -3,12 +3,15 @@
    lang = item.es_de? ? "de" : "es"
    shown = item.de_es? ? card.de : card.es
    expected = item.de_es? ? card.es : card.de
+   listening = study_session.listening_to?(item)
    now = Time.current %>
 <section id="<%= dom_id(item) %>" class="card border border-base-300 bg-base-100"
-         data-controller="review accents" data-review-lang-value="<%= lang %>" data-review-separator-value="<%= cloze ? "|" : ";" %>">
+         data-controller="review accents speech" data-review-lang-value="<%= lang %>" data-review-separator-value="<%= cloze ? "|" : ";" %>"
+         data-speech-text-value="<%= card.spoken_es %>" data-speech-auto-value="<%= Current.user.speak_answers? %>"
+         data-speech-prompt-value="<%= listening %>" data-action="review:revealed->speech#revealed">
   <div class="card-body gap-3 px-5 pt-4 pb-5">
     <div class="flex items-center gap-2 text-xs text-base-content/60">
-      <span class="font-bold tracking-wide uppercase"><%= StudySessionsHelper::DIRECTION_LABELS[item.direction] %><%= " · neu" if item.new? %></span>
+      <span class="font-bold tracking-wide uppercase"><%= StudySessionsHelper::DIRECTION_LABELS[listening ? "listen" : item.direction] %><%= " · neu" if item.new? %></span>
       <span class="flex-1 truncate"><%= card.tag_names.join(" · ") %></span>
       <%= link_to edit_card_path(card, study_session_id: study_session.id), class: "btn btn-ghost btn-sm btn-square -my-1",
             title: "Karte bearbeiten", data: { turbo_frame: "modal" } do %><%= icon :edit, size: 5, label: "Karte bearbeiten" %><% end %>
@@ -25,6 +28,17 @@
         </p>
         <% if card.hint %><p class="font-semibold text-warning"><%= card.hint %></p><% end %>
         <p class="italic text-base-content/60"><%= card.de %></p>
+      <% elsif listening %>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" class="btn btn-primary btn-lg" data-action="speech#speak" data-speech-target="button" hidden>
+            <%= icon :speak, size: 6 %> Nochmal hören
+          </button>
+          <button type="button" class="btn btn-ghost" data-action="speech#showText" data-speech-target="button" hidden>Text zeigen</button>
+        </div>
+        <p class="text-3xl leading-tight font-bold tracking-tight break-words" lang="es" data-speech-target="text" hidden><%= join_alternatives(shown) %></p>
+        <% if card.hint %><p class="font-semibold text-warning"><%= card.hint %></p><% end %>
+        <%= tag.input **input_options, lang:, aria: { label: "Antwort" }, placeholder: "Was hast du gehört? Auf Deutsch …",
+              class: "input input-lg w-full text-xl", data: { review_target: "input", action: "focus->accents#remember", expected: expected } %>
       <% else %>
         <p class="text-3xl leading-tight font-bold tracking-tight break-words" lang="<%= item.de_es? ? "de" : "es" %>"><%= join_alternatives(shown) %></p>
         <% if card.hint %><p class="font-semibold text-warning"><%= card.hint %></p><% end %>
@@ -44,7 +58,11 @@
     </form>
 
     <div data-review-target="answer" class="flex flex-col gap-3" hidden>
-      <span data-review-target="badge" class="badge badge-soft font-bold"></span>
+      <div class="flex items-center justify-between gap-2">
+        <span data-review-target="badge" class="badge badge-soft font-bold"></span>
+        <button type="button" class="btn btn-ghost btn-sm btn-square -my-1" data-action="speech#speak" data-speech-target="button"
+                title="Spanisch vorlesen" hidden><%= icon :speak, size: 5, label: "Spanisch vorlesen" %></button>
+      </div>
       <% if cloze %>
         <p class="text-2xl leading-loose font-semibold" lang="es">
           <% Card.cloze_parts(card.es).each do |type, text| %><% if type == :text %><%= text %><% else %><span data-review-target="gap" class="rounded-md px-1"><s data-given class="mr-1.5 font-normal text-error decoration-2" hidden></s><span data-match><%= Card.first_gap_alternative(text) %></span></span><% end %><% end %>

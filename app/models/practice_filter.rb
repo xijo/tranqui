@@ -5,12 +5,14 @@ class PracticeFilter
   include ActiveModel::Attributes
 
   MODES = %w[free weak new due].freeze
-  DIRECTIONS = %w[de_es es_de cloze].freeze
+  # "listen" quizzes the es_de items by ear and replaces es_de when both are chosen.
+  DIRECTIONS = %w[de_es es_de cloze listen].freeze
+  DEFAULT_DIRECTIONS = %w[de_es es_de cloze].freeze
   LIMITS = [ 10, 20, 50 ].freeze
   NEW_LIMIT = 10
 
   attribute :mode, :string, default: "free"
-  attribute :directions, default: -> { DIRECTIONS.dup }
+  attribute :directions, default: -> { DEFAULT_DIRECTIONS.dup }
   attribute :tags, default: -> { [] }
   attribute :limit, :integer, default: 20
 
@@ -28,6 +30,15 @@ class PracticeFilter
 
   def tags=(values)
     super(Array(values).map { Tag.normalize(it) }.compact_blank.uniq)
+  end
+
+  def listen?
+    directions.include?("listen")
+  end
+
+  # Review item directions to pick from.
+  def item_directions
+    directions.map { it == "listen" ? "es_de" : it }.uniq
   end
 
   def to_h

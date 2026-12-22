@@ -31,7 +31,7 @@ class StudySession::Queue
     end
 
     def scope
-      @user.review_items.active.where(direction: @filter.directions).merge(Card.tagged_with_all(@filter.tags))
+      @user.review_items.active.where(direction: @filter.item_directions).merge(Card.tagged_with_all(@filter.tags))
     end
 
     def unseen

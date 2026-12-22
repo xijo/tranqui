@@ -42,6 +42,28 @@ RSpec.describe "Study sessions" do
     expect(intervals.last).to match(/\A\d+ T\z/)
   end
 
+  it "hides the Spanish text in listening sessions until the learner asks for it" do
+    es_de = card.review_items.find_by!(direction: "es_de")
+    session = user.study_sessions.create!(mode: "free", filter: { "directions" => %w[listen] }, queue: [ es_de.id ])
+    get study_session_path(session)
+
+    review = response.parsed_body.at_css("[data-controller~=review]")
+    expect(review["data-speech-prompt-value"]).to eq("true")
+    expect(review["data-speech-text-value"]).to eq("el perro, el can")
+    expect(review.at_css("[data-speech-target=text]")).to have_attributes(text: "el perro · el can")
+    expect(review.at_css("[data-speech-target=text]")["hidden"]).not_to be_nil
+    expect(review.at_css("input[data-review-target=input]")["data-expected"]).to eq("der Hund")
+    expect(review.text).to include("Hören → Deutsch")
+  end
+
+  it "reads answers aloud when the learner turned it on" do
+    user.update!(speak_answers: true)
+    session = user.study_sessions.create!(mode: "free", queue: card.review_item_ids.first(1))
+    get study_session_path(session)
+    review = response.parsed_body.at_css("[data-controller~=review]")
+    expect([ review["data-speech-auto-value"], review["data-speech-prompt-value"] ]).to eq(%w[true false])
+  end
+
   it "renders cloze gaps as inputs" do
     cloze = create(:card, :cloze, user:)
     session = user.study_sessions.create!(mode: "free", queue: cloze.review_item_ids)

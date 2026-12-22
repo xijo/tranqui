@@ -51,7 +51,7 @@
         <legend class="fieldset-legend">Richtung</legend>
         <%= hidden_field_tag "filter[directions][]", "", id: nil %>
         <div class="flex flex-wrap gap-2">
-          <% { "de_es" => "DE → ES", "es_de" => "ES → DE", "cloze" => "Lückentext" }.each do |direction, label| %>
+          <% { "de_es" => "DE → ES", "es_de" => "ES → DE", "cloze" => "Lückentext", "listen" => "Hören" }.each do |direction, label| %>
             <%= check_box_tag "filter[directions][]", direction, @filter.directions.include?(direction),
                   id: "filter_direction_#{direction}", class: "btn btn-sm rounded-full", aria: { label: label } %>
           <% end %>
