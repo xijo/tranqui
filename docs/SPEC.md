@@ -61,10 +61,10 @@ sessions           user_id, ip_address, user_agent           (Generator)
 api_tokens         user_id, name, token_digest, last_used_at, created_at
                    – Token wird nur einmal im Klartext angezeigt, gespeichert wird ein SHA256-Digest
 
-cards              user_id, kind (vocab|cloze), es, de, hint, notes, suspended (bool), timestamps
+cards              user_id, kind (vocab|cloze|conjugation), es, de, hint, notes, suspended (bool), timestamps
 tags               user_id, name (normalisiert: lowercase, Leerzeichen → "-"), unique [user_id, name]
 card_tags          card_id, tag_id
-review_items       card_id, direction (es_de|de_es|cloze), due, stability, difficulty, elapsed_days,
+review_items       card_id, direction (es_de|de_es|cloze|conjugation), due, stability, difficulty, elapsed_days,
                    scheduled_days, learning_steps, reps, lapses, state, last_review_at,
                    unique [card_id, direction], index on due
 review_logs        review_item_id, rating (1–4), answer, result (correct|accent|article|typo|wrong|skipped), reviewed_at
@@ -73,7 +73,8 @@ study_sessions     user_id, mode, filter (json: tags, directions), queue (json: 
 ```
 
 Regeln, die aus dem Prototyp übernommen werden:
-- **Art automatisch erkennen:** Enthält `es` `{{…}}`, ist es ein Lückentext, sonst eine Vokabel.
+- **Art automatisch erkennen:** Enthält `es` `{{…}}`, ist es ein Lückentext. Hat es die Form `verb (zeit): …`, ist es eine
+  Konjugationstabelle, sonst eine Vokabel.
 - **Formate:** Vokabel `es`/`de` mit Alternativen, getrennt durch `;` (`el coche; el carro`). Lückentext `Ella {{es}} de Alemania y {{está}} en Madrid.`,
   Alternativen in der Lücke mit `|`. Bei Lückentexten ist `de` die Satzübersetzung.
 - **Review-Items:** Eine Vokabel bekommt `de_es` und `es_de` (pro Karte abwählbar), ein Lückentext genau ein `cloze`. Wechselt die
@@ -199,9 +200,12 @@ Der Service Worker cacht nur Assets und die App-Shell. HTML-Seiten und Reviews l
   Keine automatische Pause.
 
 ### Konjugationskarten
-- Eine dritte Art `conjugation`: Infinitiv und Person, gefragt wird die Form (`tener`, nosotros → `tenemos`).
-  Ein Review-Item pro Karte. Format im Schnell-Import, Erkennung und MCP-Schema im Meilenstein entscheiden und in
-  `docs/DECISIONS.md` festhalten.
+- Eine dritte Art `conjugation`: ein Verb in einer Zeit mit allen sechs Formen, abgefragt als Tabelle mit einem
+  Eingabefeld pro Person (yo, tú, él/ella, nosotros, vosotros, ellos/ellas). Ein Review-Item pro Karte, die schlechteste
+  Form zählt wie bei Lückentexten. Enter springt zur nächsten Form.
+- Format in `es`: `tener (presente): tengo, tienes, tiene, tenemos, tenéis, tienen`. `-` lässt eine Person aus (z.B.
+  vosotros), `|` trennt Alternativen. `de` ist die Bedeutung des Infinitivs. Gleiches Verb in gleicher Zeit ist ein Duplikat.
+- MCP-Tool `add_conjugations(conjugations: [{ verb, tense, forms[6], de, hint?, notes?, tags? }])`.
 
 ## Betrieb
 - **Backups außerhalb des Servers:** der tägliche `sqlite3 .backup` wird zusätzlich verschlüsselt auf einen externen

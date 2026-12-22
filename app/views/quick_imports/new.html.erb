@@ -4,11 +4,12 @@
     <h1 class="card-title text-2xl">Karten hinzufügen</h1>
     <p class="text-sm text-base-content/70">
       Eine Karte pro Zeile: <code>spanisch = deutsch</code>. Mit <code>{{…}}</code> wird es ein Lückentext,
+      mit <code>verb (zeit): 6 Formen mit Komma</code> eine Konjugationstabelle (<code>-</code> lässt eine Person aus).
       <code> | hinweis</code> am Ende ist optional. Oder sag Claude per MCP: „Mach Karten aus Lektion 5“.
     </p>
     <%= text_area_tag :text, nil, rows: 10, autofocus: true, autocapitalize: "off", spellcheck: "false", lang: "es",
           aria: { label: "Karten, eine pro Zeile" }, class: "textarea w-full font-mono text-sm",
-          placeholder: "el perro = der Hund\nla casa = das Haus\nYo {{tengo}} dos hermanos. = Ich habe zwei Geschwister. | tener\nElla {{es}} de Alemania. = Sie ist aus Deutschland. | ser/estar",
+          placeholder: "el perro = der Hund\nla casa = das Haus\nYo {{tengo}} dos hermanos. = Ich habe zwei Geschwister. | tener\nElla {{es}} de Alemania. = Sie ist aus Deutschland. | ser/estar\ntener (presente): tengo, tienes, tiene, tenemos, tenéis, tienen = haben",
           data: { quick_import_target: "input", action: "input->quick-import#preview focus->accents#remember" } %>
     <%= render "shared/accent_bar" %>
     <%= label_tag :tags, "Tags für alle", class: "fieldset-legend" %>

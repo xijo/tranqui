@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe PracticeFilter do
   it "defaults to random practice of all directions, 20 items" do
-    expect(described_class.new.to_h).to eq("mode" => "free", "directions" => %w[de_es es_de cloze], "tags" => [], "limit" => 20)
+    expect(described_class.new.to_h).to eq("mode" => "free", "directions" => %w[de_es es_de cloze conjugation], "tags" => [], "limit" => 20)
   end
 
   it "keeps known directions and normalizes tags" do

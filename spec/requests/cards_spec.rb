@@ -26,6 +26,14 @@ RSpec.describe "Cards" do
       expect(response.parsed_body.at_css("#cards p").text).to eq("0 Karten")
     end
 
+    it "shows verb tables with their forms" do
+      create(:card, :conjugation, user:)
+      get cards_path
+      row = response.parsed_body.at_css("a[id^=card_]")
+      expect(row.at_css("div").text).to eq("tener (presente) · tengo, tienes, tiene, tenemos, tienen")
+      expect(row.at_css(".badge").text).to eq("Konjugation")
+    end
+
     it "pages with a link to the next page frame" do
       stub_const("CardsController::PER_PAGE", 2)
       cards = %w[uno dos tres].map { create(:card, user:, es: it) }
@@ -61,6 +69,12 @@ RSpec.describe "Cards" do
       expect(response.body).to include('<turbo-stream action="replace" target="modal">', %(target="card_#{card.id}"), "el can")
       expect(card.reload).to have_attributes(es: "el can", notes: "Tier", tag_names: %w[a1 tiere])
       expect(card.review_items.map(&:direction)).to eq(%w[de_es])
+    end
+
+    it "hints at a card that is often forgotten" do
+      card.review_items.first.update!(lapses: 4, reps: 6, state: Scheduler::State::REVIEW)
+      get edit_card_path(card), headers: { "Turbo-Frame" => "modal" }
+      expect(response.parsed_body.at_css("[role=status]").text).to include("Oft vergessen")
     end
 
     it "shows errors in the modal" do

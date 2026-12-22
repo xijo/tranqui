@@ -1,7 +1,7 @@
 class AddCardsTool < ApplicationTool
   tool_name "add_cards"
   title "Karten hinzufügen"
-  description "Legt eine oder mehrere Karten an. Art wird automatisch erkannt: enthält 'es' {{…}}, ist es ein Lückentext, sonst eine Vokabel (beidseitig abgefragt)."
+  description "Legt eine oder mehrere Karten an. Art wird automatisch erkannt: enthält 'es' {{…}}, ist es ein Lückentext, sonst eine Vokabel (beidseitig abgefragt). Konjugationstabellen mit add_conjugations anlegen."
   input_schema(
     properties: {
       cards: {

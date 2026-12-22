@@ -6,8 +6,8 @@ class PracticeFilter
 
   MODES = %w[free weak new due].freeze
   # "listen" quizzes the es_de items by ear and replaces es_de when both are chosen.
-  DIRECTIONS = %w[de_es es_de cloze listen].freeze
-  DEFAULT_DIRECTIONS = %w[de_es es_de cloze].freeze
+  DIRECTIONS = %w[de_es es_de cloze conjugation listen].freeze
+  DEFAULT_DIRECTIONS = %w[de_es es_de cloze conjugation].freeze
   LIMITS = [ 10, 20, 50 ].freeze
   NEW_LIMIT = 10
 

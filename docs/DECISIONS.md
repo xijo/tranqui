@@ -103,3 +103,12 @@ so a server that was down does not remind at night. A day with a review counts a
 The notification has an action "Erinnerungen ausschalten". The service worker posts the subscription's endpoint to
 `/push_subscription/off`, which needs no session: the endpoint is a secret known only to the browser and the server.
 iOS shows no notification actions, so there the switch is in Einstellungen.
+
+## 11. Conjugation cards: a verb table in the es field
+
+A conjugation card stores its table as text in `es`: `tener (presente): tengo, tienes, tiene, tenemos, tenéis, tienen`.
+The schema stays as it is, and quick import, the edit modal, search, JSON backup and `update_card` handle tables with
+no extra code. `Card::Conjugation` parses the text. A table needs exactly six forms, and `-` leaves a person out.
+
+One card is one review item and is asked as a whole table, so FSRS schedules the verb and tense together.
+`add_conjugations` takes structured forms, because Claude fills six fields more reliably than it writes the text format.

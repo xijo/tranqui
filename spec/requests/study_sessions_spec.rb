@@ -64,6 +64,19 @@ RSpec.describe "Study sessions" do
     expect([ review["data-speech-auto-value"], review["data-speech-prompt-value"] ]).to eq(%w[true false])
   end
 
+  it "renders a verb table with one input per person" do
+    table = create(:card, :conjugation, user:, es: "oír (presente): oigo|oyo, oyes, oye, oímos, -, oyen", de: "hören")
+    session = user.study_sessions.create!(mode: "free", queue: table.review_item_ids)
+    get study_session_path(session)
+
+    review = response.parsed_body.at_css("[data-controller~=review]")
+    expect(review["data-review-separator-value"]).to eq("|")
+    expect(review.css("label").map(&:text)).to eq([ "yo", "tú", "él/ella", "nosotros", "ellos/ellas" ])
+    expect(review.css("input[data-review-target=input]").map { it["data-expected"] }).to eq(%w[oigo|oyo oyes oye oímos oyen])
+    expect(review.css("[data-review-target=gap] [data-match]").map(&:text)).to eq(%w[oigo oyes oye oímos oyen])
+    expect(review.text).to include("Konjugation", "presente", "hören")
+  end
+
   it "renders cloze gaps as inputs" do
     cloze = create(:card, :cloze, user:)
     session = user.study_sessions.create!(mode: "free", queue: cloze.review_item_ids)

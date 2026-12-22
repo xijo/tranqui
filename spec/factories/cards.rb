@@ -8,5 +8,10 @@ FactoryBot.define do
       es { "Ella {{es}} de Alemania y {{está}} en Madrid." }
       de { "Sie ist aus Deutschland und ist in Madrid." }
     end
+
+    trait :conjugation do
+      es { "tener (presente): tengo, tienes, tiene, tenemos, -, tienen" }
+      de { "haben" }
+    end
   end
 end

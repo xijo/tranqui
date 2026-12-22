@@ -1,5 +1,5 @@
 module StudySessionsHelper
-  DIRECTION_LABELS = { "de_es" => "Deutsch → Spanisch", "es_de" => "Spanisch → Deutsch", "cloze" => "Lückentext", "listen" => "Hören → Deutsch" }.freeze
+  DIRECTION_LABELS = { "de_es" => "Deutsch → Spanisch", "es_de" => "Spanisch → Deutsch", "cloze" => "Lückentext", "conjugation" => "Konjugation", "listen" => "Hören → Deutsch" }.freeze
   MODE_LABELS = { "free" => "Zufällig", "weak" => "Schwache", "new" => "Neue", "due" => "Fällige" }.freeze
   RATING_LABELS = { 1 => "Nochmal", 2 => "Schwer", 3 => "Gut", 4 => "Leicht" }.freeze
   RATING_COLORS = { 1 => "text-error", 2 => "text-warning", 3 => "text-success", 4 => "text-info" }.freeze

@@ -4,7 +4,7 @@
   <dialog class="modal modal-bottom sm:modal-middle" data-controller="modal" data-action="close->modal#reset" aria-labelledby="card_dialog_title">
     <div class="modal-box flex flex-col gap-3">
       <h2 id="card_dialog_title" class="text-xl font-bold">
-        <%= @card.cloze? ? "Lückentext" : "Vokabel" %> <span class="font-normal text-base-content/50">#<%= @card.id %></span>
+        <%= { "vocab" => "Vokabel", "cloze" => "Lückentext", "conjugation" => "Konjugation" }[@card.kind] %> <span class="font-normal text-base-content/50">#<%= @card.id %></span>
       </h2>
 
       <%= form_with model: @card, url: url, id: "card_form", class: "flex flex-col gap-1" do |form| %>
@@ -17,8 +17,9 @@
         <% end %>
         <%= form.label :es, class: "fieldset-legend" do %>
           Spanisch <% if @card.cloze? %><span class="font-normal text-base-content/60">– Lücken in {{…}}, Alternativen mit |</span><% end %>
+          <% if @card.conjugation? %><span class="font-normal text-base-content/60">– Verb (Zeit): 6 Formen mit Komma, - lässt eine Person aus</span><% end %>
         <% end %>
-        <%= form.text_area :es, rows: 2, lang: "es", class: "textarea w-full" %>
+        <%= form.text_area :es, rows: @card.conjugation? ? 3 : 2, lang: "es", class: "textarea w-full" %>
         <%= form.label :de, @card.cloze? ? "Übersetzung" : "Deutsch", class: "fieldset-legend" %>
         <%= form.text_area :de, rows: 2, lang: "de", class: "textarea w-full" %>
         <%= form.label :hint, "Hinweis (sichtbar beim Fragen)", class: "fieldset-legend" %>
@@ -43,6 +44,11 @@
         <% end %>
       <% end %>
 
+      <% if @card.leech? %>
+        <div class="alert alert-warning alert-soft py-2 text-sm" role="status">
+          <%= icon :warning, size: 5 %><span>Oft vergessen – Notiz ergänzen oder umformulieren?</span>
+        </div>
+      <% end %>
       <% if @card.review_items.any? %>
         <p class="text-xs text-base-content/60">
           <%= safe_join(@card.review_items.sort_by(&:direction).map { |item|

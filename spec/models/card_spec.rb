@@ -109,4 +109,31 @@ RSpec.describe Card, "cloze display" do
   it "speaks alternatives as a list" do
     expect(build(:card, es: "el coche; el carro").spoken_es).to eq("el coche, el carro")
   end
+
+  describe "conjugation" do
+    it "detects verb tables and quizzes them as one item" do
+      card = create(:card, :conjugation)
+      expect(card).to be_conjugation
+      expect(card.review_items.map(&:direction)).to eq(%w[conjugation])
+      expect([ card.display_es, card.spoken_es ]).to eq([ "tener (presente)", "yo tengo, tú tienes, él tiene, nosotros tenemos, ellos tienen" ])
+    end
+
+    it "reports a table with the wrong number of forms" do
+      card = build(:card, es: "ir (presente): voy, vas, va")
+      expect(card).not_to be_valid
+      expect(card.errors.full_messages).to eq([ "Spanisch braucht 6 Formen, durch Komma getrennt (3 gefunden)" ])
+    end
+
+    it "treats the same verb and tense as a duplicate" do
+      expect(Card.duplicate_keys("Tener (presente): x, x, x, x, x, x")).to eq([ "tener (presente)" ])
+      expect(Card.duplicate_keys("el coche; el carro")).to eq([ "el coche", "el carro" ])
+    end
+  end
+
+  it "is a leech from four lapses" do
+    card = create(:card)
+    expect(card).not_to be_leech
+    card.review_items.first.update!(lapses: 4)
+    expect(card.reload).to be_leech
+  end
 end

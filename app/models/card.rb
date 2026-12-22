@@ -1,13 +1,14 @@
 class Card < ApplicationRecord
   CLOZE_PATTERN = /\{\{.+?\}\}/
   VOCAB_DIRECTIONS = %w[de_es es_de].freeze
+  LEECH_LAPSES = 4
 
   belongs_to :user
   has_many :card_tags, dependent: :delete_all
   has_many :tags, through: :card_tags
   has_many :review_items, dependent: :destroy
 
-  enum :kind, { vocab: "vocab", cloze: "cloze" }, validate: true
+  enum :kind, { vocab: "vocab", cloze: "cloze", conjugation: "conjugation" }, validate: true
 
   normalizes :es, :de, with: ->(value) { value.strip }
   normalizes :hint, :notes, with: ->(value) { value.strip.presence }
@@ -15,6 +16,7 @@ class Card < ApplicationRecord
   before_validation -> { self.kind = self.class.detect_kind(es) }
   validates :es, :de, presence: true
   validate -> { errors.add(:directions, "braucht mindestens eine Richtung") if directions.empty? }, if: :vocab?
+  validate -> { conjugation.error&.then { errors.add(:es, it) } }, if: :conjugation?
   before_save :assign_tags, if: -> { @tag_names }
   after_save :sync_review_items
 
@@ -30,7 +32,10 @@ class Card < ApplicationRecord
   }
 
   def self.detect_kind(es)
-    es.to_s.match?(CLOZE_PATTERN) ? "cloze" : "vocab"
+    if es.to_s.match?(CLOZE_PATTERN) then "cloze"
+    elsif Conjugation.match?(es) then "conjugation"
+    else "vocab"
+    end
   end
 
   # "Yo {{tengo}} un perro." -> [[:text, "Yo "], [:gap, "tengo"], [:text, " un perro."]]
@@ -50,6 +55,22 @@ class Card < ApplicationRecord
     text.to_s.split(";").map { it.strip.downcase }.compact_blank
   end
 
+  # What makes two cards duplicates: an equal alternative, for verb tables the same verb and tense.
+  def self.duplicate_keys(es)
+    detect_kind(es) == "conjugation" ? [ Conjugation.parse(es).key ] : alternatives(es)
+  end
+
+  def conjugation
+    return unless conjugation?
+    @conjugation = nil if @conjugation_es != es
+    @conjugation_es = es
+    @conjugation ||= Conjugation.parse(es)
+  end
+
+  def leech?
+    review_items.any? { it.lapses >= LEECH_LAPSES }
+  end
+
   # Vocab directions to quiz. Defaults to both, also when a cloze becomes a vocab card.
   def directions
     @directions || (review_items.map(&:direction) & VOCAB_DIRECTIONS).presence || VOCAB_DIRECTIONS.dup
@@ -61,11 +82,13 @@ class Card < ApplicationRecord
 
   # Spanish text with cloze gaps filled by their first alternative.
   def display_es
+    return conjugation.title if conjugation?
     cloze? ? self.class.cloze_parts(es).sum("") { |type, text| type == :gap ? self.class.first_gap_alternative(text) : text } : es
   end
 
-  # What the speaker reads: the Spanish side with filled gaps and alternatives as a list.
+  # What the speaker reads: the Spanish side with filled gaps and alternatives as a list, verb tables row by row.
   def spoken_es
+    return conjugation.spoken if conjugation?
     display_es.split(";").map(&:strip).compact_blank.join(", ")
   end
 
@@ -86,7 +109,7 @@ class Card < ApplicationRecord
     end
 
     def sync_review_items
-      wanted = cloze? ? %w[cloze] : directions
+      wanted = vocab? ? directions : [ kind ]
       review_items.where.not(direction: wanted).destroy_all
       (wanted - review_items.pluck(:direction)).each { review_items.create!(direction: it) }
       review_items.reset

@@ -2,7 +2,7 @@ class ReviewItem < ApplicationRecord
   belongs_to :card
   has_many :review_logs, dependent: :delete_all
 
-  enum :direction, { de_es: "de_es", es_de: "es_de", cloze: "cloze" }, validate: true
+  enum :direction, { de_es: "de_es", es_de: "es_de", cloze: "cloze", conjugation: "conjugation" }, validate: true
 
   attribute :due, default: -> { Time.current }
 

@@ -25,6 +25,15 @@ RSpec.describe "Quick import" do
     expect(response.parsed_body.at_css("#tags")["value"]).to eq("Lektion-5 Verb")
   end
 
+  it "creates verb tables and reports a wrong number of forms" do
+    post quick_import_path, params: { text: <<~TEXT }
+      ser (presente): soy, eres, es, somos, sois, son = sein | unregelmäßig
+      ir (presente): voy, vas = gehen
+    TEXT
+    expect(flash[:notice]).to eq("1 angelegt, 1 fehlerhaft: ir (presente): voy, vas.")
+    expect(user.cards.sole).to have_attributes(kind: "conjugation", de: "sein", hint: "unregelmäßig")
+  end
+
   it "refuses text without a valid line" do
     post quick_import_path, params: { text: "# nur ein Kommentar\nkaputt" }
     expect(flash[:alert]).to eq("Keine gültige Zeile.")

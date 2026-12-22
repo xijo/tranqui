@@ -10,7 +10,7 @@ RSpec.describe "MCP" do
       expect(body.dig("result", "instructions")).to start_with("Spanisch-Vokabeltrainer (Lernender: Deutsch-Muttersprachler, Niveau A1).")
 
       tools = mcp_request("tools/list").dig("result", "tools")
-      expect(tools.map { it["name"] }).to eq(%w[add_cards search_cards list_tags get_weak_cards update_card delete_card])
+      expect(tools.map { it["name"] }).to eq(%w[add_cards add_conjugations search_cards list_tags get_weak_cards get_recent_mistakes update_card delete_card])
       add_cards = tools.first
       expect(add_cards.dig("inputSchema", "properties", "cards", "items", "properties", "es", "description")).to start_with("Spanische Seite.")
       expect(add_cards.dig("inputSchema", "properties", "cards", "maxItems")).to eq(200)
@@ -98,6 +98,31 @@ RSpec.describe "MCP" do
       expect(weak.size).to eq(1)
       expect(weak.first).to include("id" => card.id, "dir" => "de_es", "tags" => %w[a1], "recent_wrong_answers" => "coche | el cocho | el auto")
       expect(call_tool("get_weak_cards", tags: [ "andere" ])).to eq([])
+    end
+
+    it "add_conjugations creates verb tables and skips the same verb and tense" do
+      create(:card, :conjugation, user:)
+      result = call_tool("add_conjugations", conjugations: [
+        { verb: "tener", tense: "presente", forms: %w[a b c d e f], de: "haben" },
+        { verb: "ir", tense: "presente", forms: [ "voy", "vas", "va", "vamos", "-", "van" ], de: "gehen", hint: "unregelmäßig", tags: [ "verb" ] }
+      ])
+      expect(result["skipped_duplicates"].map { it["es"] }).to eq([ "tener (presente): a, b, c, d, e, f" ])
+      expect(result["created"].sole).to include("kind" => "conjugation", "es" => "ir (presente): voy, vas, va, vamos, -, van", "tags" => %w[verb])
+      expect(user.cards.find_by!(de: "gehen").review_items.map(&:direction)).to eq(%w[conjugation])
+    end
+
+    it "get_recent_mistakes returns recent wrong, almost right and uncovered answers, newest first" do
+      item = create(:card, user:, es: "el café", de: "der Kaffee").review_items.find_by!(direction: "de_es")
+      [ [ "el cafe", "accent", 1 ], [ "el café", "correct", 2 ], [ "la té", "wrong", 3 ], [ nil, "skipped", 20 ] ]
+        .each { |answer, result, days| item.review_logs.create!(rating: 2, answer:, result:, reviewed_at: days.days.ago) }
+      other = create(:card, es: "la leche").review_items.first
+      other.review_logs.create!(rating: 1, answer: "x", result: "wrong", reviewed_at: 1.hour.ago)
+
+      mistakes = call_tool("get_recent_mistakes")
+      expect(mistakes.map { it["answer"] }).to eq([ "el cafe", "la té" ])
+      expect(mistakes.first).to include("dir" => "de_es", "result" => "accent", "card" => include("es" => "el café"))
+      expect(call_tool("get_recent_mistakes", days: 30, limit: 1).size).to eq(1)
+      expect(call_tool("get_recent_mistakes", days: 30).last["result"]).to eq("skipped")
     end
 
     it "update_card changes only the given fields and returns the items" do

@@ -27,6 +27,14 @@ export default class extends Controller {
     this.reveal("check")
   }
 
+  // Enter in a verb table moves to the next form. The last one checks the answer.
+  nextField(event) {
+    const next = this.inputTargets[this.inputTargets.indexOf(event.target) + 1]
+    if (!next) return
+    event.preventDefault()
+    next.focus()
+  }
+
   dontKnow() {
     this.reveal("dontKnow")
   }

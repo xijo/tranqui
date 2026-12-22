@@ -19,5 +19,7 @@ ImportCards.call(user: demo, entries: [
   { es: "Nosotros {{estamos}} cansados.", de: "Wir sind müde.", hint: "estar", tags: %w[lektion-2 ser-estar] },
   { es: "Mi hermano {{es}} profesor.", de: "Mein Bruder ist Lehrer.", hint: "ser", tags: %w[lektion-2 ser-estar familie] },
   { es: "Yo {{tengo}} dos {{hermanos|hermanas}}.", de: "Ich habe zwei Geschwister.", hint: "tener", tags: %w[lektion-2 tener familie] },
-  { es: "¿Cuántos años {{tienes}}?", de: "Wie alt bist du?", hint: "tener", tags: %w[lektion-2 tener] }
+  { es: "¿Cuántos años {{tienes}}?", de: "Wie alt bist du?", hint: "tener", tags: %w[lektion-2 tener] },
+  { es: "ser (presente): soy, eres, es, somos, sois, son", de: "sein", hint: "unregelmäßig", tags: %w[lektion-2 ser-estar verb] },
+  { es: "tener (presente): tengo, tienes, tiene, tenemos, tenéis, tienen", de: "haben", hint: "e → ie", tags: %w[lektion-2 tener verb] }
 ])

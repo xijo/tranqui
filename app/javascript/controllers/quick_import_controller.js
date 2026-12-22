@@ -1,6 +1,9 @@
 import { Controller } from "@hotwired/stimulus"
 
 const CLOZE = /\{\{(.+?)\}\}/g
+// Mirrors Card::Conjugation: "tener (presente): tengo, tienes, tiene, tenemos, tenéis, tienen"
+const CONJUGATION = /^([^(){};:=]+?)\s*\(([^()]+)\)\s*:(.*)$/s
+const PERSONS = 6
 
 // Live preview of the quick import. Mirrors the parsing rules of app/models/quick_import.rb.
 export default class extends Controller {
@@ -22,6 +25,10 @@ function parseLines(text) {
     const es = line.slice(0, i).trim()
     const [de, hint] = line.slice(i + 1).split(/\s\|\s/).map((part) => part.trim())
     if (!es || !de) return { line, error: "Seite fehlt" }
+    if (!/\{\{.+?\}\}/.test(es) && CONJUGATION.test(es)) {
+      const forms = es.match(CONJUGATION)[3].split(",").map((form) => form.trim())
+      if (forms.length !== PERSONS) return { line, error: `${forms.length} statt ${PERSONS} Formen` }
+    }
     return { line, es, de, hint }
   })
 }
@@ -35,7 +42,8 @@ function renderLine({ line, error, es, de, hint }) {
     return li
   }
   const cloze = /\{\{.+?\}\}/.test(es)
-  const badge = element("span", cloze ? "Lücke" : "Vokabel", "badge badge-xs badge-soft mr-1.5")
+  const kind = cloze ? "Lücke" : CONJUGATION.test(es) ? "Konjugation" : "Vokabel"
+  const badge = element("span", kind, "badge badge-xs badge-soft mr-1.5")
   li.append(badge, ...clozeDisplay(es), ` → ${de}`)
   if (hint) li.append(element("em", ` (${hint})`, "text-base-content/60"))
   return li

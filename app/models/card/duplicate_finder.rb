@@ -1,4 +1,4 @@
-# A card is a duplicate when one of its ";"-alternatives equals an alternative of an existing card (case-insensitive).
+# A card is a duplicate when one of its Card.duplicate_keys equals one of an existing card (case-insensitive).
 class Card::DuplicateFinder
   def initialize(cards)
     @index = {}
@@ -7,7 +7,7 @@ class Card::DuplicateFinder
 
   # Returns the id of the existing card, or nil.
   def find(es)
-    Card.alternatives(es).lazy.filter_map { @index[it] }.first
+    Card.duplicate_keys(es).lazy.filter_map { @index[it] }.first
   end
 
   def add(card)
@@ -16,6 +16,6 @@ class Card::DuplicateFinder
 
   private
     def index(id, es)
-      Card.alternatives(es).each { @index[it] ||= id }
+      Card.duplicate_keys(es).each { @index[it] ||= id }
     end
 end

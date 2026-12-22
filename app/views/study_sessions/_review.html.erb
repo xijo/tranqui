@@ -1,12 +1,13 @@
 <%# Ask and answer phase of one review item. The review controller checks the answer in the browser and reveals the solution. %>
 <% cloze = item.cloze?
+   table = card.conjugation if item.conjugation?
    lang = item.es_de? ? "de" : "es"
    shown = item.de_es? ? card.de : card.es
    expected = item.de_es? ? card.es : card.de
    listening = study_session.listening_to?(item)
    now = Time.current %>
 <section id="<%= dom_id(item) %>" class="card border border-base-300 bg-base-100"
-         data-controller="review accents speech" data-review-lang-value="<%= lang %>" data-review-separator-value="<%= cloze ? "|" : ";" %>"
+         data-controller="review accents speech" data-review-lang-value="<%= lang %>" data-review-separator-value="<%= cloze || table ? "|" : ";" %>"
          data-speech-text-value="<%= card.spoken_es %>" data-speech-auto-value="<%= Current.user.speak_answers? %>"
          data-speech-prompt-value="<%= listening %>" data-action="review:revealed->speech#revealed">
   <div class="card-body gap-3 px-5 pt-4 pb-5">
@@ -28,6 +29,19 @@
         </p>
         <% if card.hint %><p class="font-semibold text-warning"><%= card.hint %></p><% end %>
         <p class="italic text-base-content/60"><%= card.de %></p>
+      <% elsif table %>
+        <div>
+          <p class="text-3xl leading-tight font-bold tracking-tight break-words" lang="es"><%= table.verb %></p>
+          <p class="text-base-content/60"><%= table.tense %> · <span lang="de"><%= card.de %></span></p>
+        </div>
+        <% if card.hint %><p class="font-semibold text-warning"><%= card.hint %></p><% end %>
+        <div class="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2">
+          <% table.rows.each_with_index do |(person, form), index| %>
+            <label for="<%= dom_id(item, "form_#{index}") %>" class="text-base-content/70" lang="es"><%= person %></label>
+            <%= tag.input **input_options, id: dom_id(item, "form_#{index}"), lang: "es", class: "input w-full text-lg",
+                  data: { review_target: "input", action: "focus->accents#remember keydown.enter->review#nextField", expected: form } %>
+          <% end %>
+        </div>
       <% elsif listening %>
         <div class="flex flex-wrap items-center gap-2">
           <button type="button" class="btn btn-primary btn-lg" data-action="speech#speak" data-speech-target="button" hidden>
@@ -63,7 +77,15 @@
         <button type="button" class="btn btn-ghost btn-sm btn-square -my-1" data-action="speech#speak" data-speech-target="button"
                 title="Spanisch vorlesen" hidden><%= icon :speak, size: 5, label: "Spanisch vorlesen" %></button>
       </div>
-      <% if cloze %>
+      <% if table %>
+        <p class="text-base-content/60"><b class="text-base-content" lang="es"><%= table.verb %></b> · <%= table.tense %> · <span lang="de"><%= card.de %></span></p>
+        <div class="grid grid-cols-[auto_1fr] items-baseline gap-x-3 gap-y-1 text-lg" lang="es">
+          <% table.rows.each do |person, form| %>
+            <span class="text-base-content/60"><%= person %></span>
+            <span><span data-review-target="gap" class="rounded-md px-1 font-semibold"><s data-given class="mr-1.5 font-normal text-error decoration-2" hidden></s><span data-match><%= Card.first_gap_alternative(form) %></span></span></span>
+          <% end %>
+        </div>
+      <% elsif cloze %>
         <p class="text-2xl leading-loose font-semibold" lang="es">
           <% Card.cloze_parts(card.es).each do |type, text| %><% if type == :text %><%= text %><% else %><span data-review-target="gap" class="rounded-md px-1"><s data-given class="mr-1.5 font-normal text-error decoration-2" hidden></s><span data-match><%= Card.first_gap_alternative(text) %></span></span><% end %><% end %>
         </p>
