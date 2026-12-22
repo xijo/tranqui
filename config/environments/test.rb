@@ -47,4 +47,8 @@ Rails.application.configure do
 
   # Raise error when a before_action's only/except options reference missing actions.
   config.action_controller.raise_on_missing_callback_actions = true
+
+  # CI has no master key, so push specs use a generated VAPID pair.
+  key = WebPush.generate_key
+  config.x.vapid = { public_key: key.public_key, private_key: key.private_key }
 end

@@ -17,12 +17,16 @@ class PushSubscription < ApplicationRecord
   end
 
   def self.vapid
-    keys = Rails.application.credentials.vapid
-    { subject: "https://#{ENV.fetch("APP_HOST", "localhost")}", public_key: keys[:public_key], private_key: keys[:private_key] }
+    { subject: "https://#{ENV.fetch("APP_HOST", "localhost")}", public_key: vapid_keys[:public_key], private_key: vapid_keys[:private_key] }
   end
 
   def self.public_key
-    Rails.application.credentials.vapid[:public_key]
+    vapid_keys[:public_key]
+  end
+
+  # From the credentials. Tests generate a pair (config/environments/test.rb), as CI has no master key.
+  def self.vapid_keys
+    Rails.configuration.x.vapid.presence || Rails.application.credentials.vapid || raise("VAPID keys missing in the credentials")
   end
 
   private

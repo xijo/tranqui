@@ -15,6 +15,13 @@ All SQLite databases live in the Docker volume `tranqui_storage`, mounted at `/r
 export KAMAL_SERVER=203.0.113.10 APP_HOST=tranqui.example.org
 ```
 
+## Server hardening
+
+- SSH takes keys only: `/etc/ssh/sshd_config.d/00-keys-only.conf` sets `PasswordAuthentication no`.
+- The `kamal` network has IPv6, so kamal-proxy sees the real address of IPv6 clients (rate limits, sessions).
+  Without it, Docker forwards IPv6 through its userland proxy and every IPv6 client appears as `172.18.0.1`.
+  On a new server, before `bin/kamal setup`: `docker network create --ipv6 kamal`.
+
 ## First deploy
 
 1. `bin/kamal setup`
@@ -39,10 +46,10 @@ A cron job on the server with `sqlite3 .backup` copies the database consistently
 
 ```cron
 # /etc/cron.d/tranqui-backup
-15 3 * * * root mkdir -p /var/backups/tranqui && sqlite3 /var/lib/docker/volumes/tranqui_storage/_data/production.sqlite3 ".backup '/var/backups/tranqui/production-$(date +\%F).sqlite3'" && find /var/backups/tranqui -name 'production-*.sqlite3' -mtime +14 -delete
+15 3 * * * root umask 077 && mkdir -p /var/backups/tranqui && sqlite3 /var/lib/docker/volumes/tranqui_storage/_data/production.sqlite3 ".backup '/var/backups/tranqui/production-$(date +\%F).sqlite3'" && find /var/backups/tranqui -name 'production-*.sqlite3' -mtime +14 -delete
 ```
 
-This needs `sqlite3` on the host (`apt install sqlite3`). Copy `/var/backups/tranqui` off the server, for example with restic or rsync.
+This needs `sqlite3` on the host (`apt install sqlite3`). `umask 077` keeps the backups readable by root only. Copy `/var/backups/tranqui` off the server, for example with restic or rsync.
 Litestream is an option for continuous replication to S3-compatible storage.
 
 Each user can also export their cards as JSON under Einstellungen → Daten sichern.
