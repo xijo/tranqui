@@ -1,9 +1,8 @@
 # Vokabeltrainer – Spec für die Rails-App
 
-Ziel: Den Node-Prototyp (`reference/prototype/`) als ordentliche Rails-App neu bauen. Dazu kommen
-Benutzerkonten, saubere Persistenz, Tests und Deployment auf einen eigenen Server. Fachlich und vom UX-Gefühl her
-ist der Prototyp die Referenz. **Lies ihn zuerst komplett** (`server/cards.ts`, `server/mcp.ts`, `public/app.js`,
-`public/check.js`).
+Ziel: Den Node-Prototyp als ordentliche Rails-App neu bauen. Dazu kommen Benutzerkonten, saubere Persistenz, Tests und
+Deployment auf einen eigenen Server. Der Prototyp war die fachliche Referenz. Er ist nur noch in der Git-Historie bis
+Commit `77cc177` (`reference/prototype/`: `server/cards.ts`, `server/mcp.ts`, `public/app.js`, `public/check.js`).
 
 ## Produktprinzipien (nicht verhandelbar)
 

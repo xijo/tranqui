@@ -1,4 +1,4 @@
-// Ported from reference/prototype/public/check.js. Tolerant towards accents, articles and typos.
+// Ported from the Node prototype's public/check.js. Tolerant towards accents, articles and typos.
 // Results ranked best first:
 export const RESULTS = ["correct", "accent", "article", "typo", "wrong"]
 

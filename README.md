@@ -1,7 +1,7 @@
 # Tranqui
 
 Spanish vocabulary trainer for German speakers. Rails 8, SQLite, Hotwire. Spec: `docs/SPEC.md`, decisions: `docs/DECISIONS.md`.
-The Node prototype in `reference/prototype/` is the functional reference.
+It was rebuilt from a Node prototype, which is in the git history up to commit `77cc177` (`reference/prototype/`).
 
 ## Development
 
