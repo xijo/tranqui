@@ -62,5 +62,5 @@ group :development do
   gem "web-console"
 end
 
-gem "mcp", "~> 1.14"
+gem "mcp", "~> 1.15"
 gem "web-push", "~> 3.1"
