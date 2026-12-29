@@ -18,6 +18,36 @@ RSpec.describe "Settings" do
     expect(user.reload).to have_attributes(speak_answers: false, admin: false)
   end
 
+  it "overrides the device's light or dark mode" do
+    get settings_path
+    html = response.parsed_body
+    expect(html.at_css("html")["data-theme"]).to be_nil
+    expect(html.at_css("input[type=radio][name='user[color_scheme]'][value=system]")["checked"]).to eq("checked")
+    expect(html.css("meta[name=theme-color]").map { it["media"] }).to eq([ "(prefers-color-scheme: light)", "(prefers-color-scheme: dark)" ])
+
+    patch settings_path, params: { user: { color_scheme: "dark" } }
+    expect(user.reload.color_scheme).to eq("dark")
+
+    get root_path
+    html = response.parsed_body
+    expect(html.at_css("html")["data-theme"]).to eq("tranqui-dark")
+    expect(html.css("meta[name=theme-color]").map { it["media"] }).to eq([ "not all", "all" ])
+
+    patch settings_path, params: { user: { color_scheme: "light" } }
+    get root_path
+    expect(response.parsed_body.at_css("html")["data-theme"]).to eq("tranqui")
+
+    patch settings_path, params: { user: { color_scheme: "purple" } }
+    expect(user.reload.color_scheme).to eq("light")
+  end
+
+  it "keeps the device's mode for signed-out visitors" do
+    user.update!(color_scheme: "dark")
+    delete session_path
+    get new_session_path
+    expect(response.parsed_body.at_css("html")["data-theme"]).to be_nil
+  end
+
   it "hides the reminder rhythm until a device is set up" do
     get settings_path
     expect(response.body).to include("Auf diesem Gerät einschalten")

@@ -42,6 +42,9 @@ This replaces the prototype CSS. The prototype look was never a deliberate choic
 `tailwindcss-rails` runs the standalone Tailwind binary, so the app keeps its Node-free build.
 daisyUI 5.8.3 is vendored as `app/assets/tailwind/daisyui.mjs` and `daisyui-theme.mjs` and loaded with `@plugin`.
 The themes `tranqui` and `tranqui-dark` live in `app/assets/tailwind/application.css`. The dark theme follows `prefers-color-scheme`.
+A user can override that with `users.color_scheme` (`system|light|dark`): the layout then sets `data-theme` on `<html>`,
+which disables daisyUI's `:root:not([data-theme])` media query. The `color-scheme` Stimulus controller applies a change
+right away, including the `theme-color` meta tags.
 
 Icons are OpenMoji 17.0.0 color SVGs in `app/assets/images/openmoji/`, rendered by `icon(:name)`. Only used icons are vendored.
 OpenMoji is CC BY-SA 4.0. The settings page carries the attribution.

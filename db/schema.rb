@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_22_230752) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_29_151153) do
   create_table "api_tokens", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "name", null: false
@@ -144,6 +144,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_230752) do
     t.datetime "last_reminded_at"
     t.datetime "blocked_at"
     t.datetime "approved_at"
+    t.string "color_scheme", default: "system", null: false
     t.index ["email"], name: "index_users_on_email", unique: true
   end
 

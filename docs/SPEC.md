@@ -54,7 +54,7 @@ Alle fachlichen Daten sind strikt nach `user` gescoped. Kein Query ohne `Current
 ```
 users              email, password_digest                    (Generator)
                    admin, reminder_rhythm (off|daily|every_other_day|weekdays), reminder_weekdays (json: 0–6),
-                   reminder_time, time_zone, last_reminded_at, speak_answers (bool)
+                   reminder_time, time_zone, last_reminded_at, speak_answers (bool), color_scheme (system|light|dark)
 push_subscriptions user_id, endpoint (unique), p256dh, auth, user_agent, timestamps
 sessions           user_id, ip_address, user_agent           (Generator)
 api_tokens         user_id, name, token_digest, last_used_at, created_at
@@ -153,6 +153,8 @@ Zielsprache gilt ein fehlender Artikel als **richtig**. Tippfehler: Levenshtein 
   (`bin/rails invitations:create`). Eine Mail bei Freischaltung kommt mit SMTP.
 - **Einstellungen:** API-Tokens anlegen und widerrufen (Name, zuletzt benutzt). Der Token wird nur beim Erzeugen angezeigt,
   zusammen mit der fertigen MCP-Konfiguration als JSON (`mcpServers`-Format) und der geheimen URL für claude.ai.
+- **Darstellung:** „Wie das Gerät“ (Standard), „Hell“ oder „Dunkel“. Gilt pro Konto und sofort, ohne Neuladen.
+  Abgemeldete Seiten folgen immer dem Gerät.
 
 - **SMTP** für Passwort-Reset und Einladungsmails. Die Einladung kann per Mail gehen oder als Link kopiert werden.
 - **Admin-Ansicht** (Einstellungen → Verwaltung): wartende Anmeldungen, Nutzer (E-Mail, angelegt, Karten,

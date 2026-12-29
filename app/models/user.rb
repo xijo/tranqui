@@ -1,4 +1,7 @@
 class User < ApplicationRecord
+  # "system" follows the device's light or dark setting.
+  COLOR_SCHEMES = %w[system light dark].freeze
+
   has_secure_password
   has_many :sessions, dependent: :destroy
   has_many :invitations, foreign_key: :created_by_id, dependent: :destroy, inverse_of: :created_by
@@ -17,6 +20,7 @@ class User < ApplicationRecord
 
   validates :email, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
   validates :password, length: { minimum: 8 }, allow_nil: true
+  validates :color_scheme, inclusion: { in: COLOR_SCHEMES }
   validates :reminder_rhythm, inclusion: { in: Reminder::RHYTHMS }
   validates :reminder_time, format: { with: /\A([01]\d|2[0-3]):[0-5]\d\z/ }
   validates :time_zone, inclusion: { in: ->(_) { TZInfo::Timezone.all_identifiers } }

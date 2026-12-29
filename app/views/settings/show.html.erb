@@ -12,6 +12,22 @@
     </div>
   </div>
 </section>
+<section class="card mt-4 border border-base-300 bg-base-100">
+  <div class="card-body gap-4">
+    <h2 class="card-title">Darstellung</h2>
+    <%= form_with model: Current.user, url: settings_path, method: :patch, data: { controller: "autosubmit color-scheme" } do |form| %>
+      <fieldset class="fieldset">
+        <legend class="fieldset-legend">Hell oder dunkel</legend>
+        <div class="join">
+          <% { "system" => "Wie das Gerät", "light" => "Hell", "dark" => "Dunkel" }.each do |value, label| %>
+            <%= form.radio_button :color_scheme, value, class: "join-item btn", aria: { label: label },
+                  data: { action: "change->color-scheme#apply change->autosubmit#submit" } %>
+          <% end %>
+        </div>
+      </fieldset>
+    <% end %>
+  </div>
+</section>
 <%= render "practice", user: Current.user %>
 <%= render "api_tokens", api_tokens: @api_tokens, api_token: nil %>
 <section class="card mt-4 border border-base-300 bg-base-100">
