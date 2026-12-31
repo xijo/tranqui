@@ -28,7 +28,8 @@ class ReviewItem < ApplicationRecord
     next_state = Scheduler.next(scheduler_state, rating, now)
     transaction do
       update!(next_state.to_h)
-      review_logs.create!(rating:, answer:, result:, reviewed_at: now, study_session:)
+      review_logs.create!(rating:, answer:, result:, reviewed_at: now, study_session:,
+                          state_after: next_state.state, stability_after: next_state.stability)
     end
   end
 end

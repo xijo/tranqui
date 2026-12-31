@@ -15,6 +15,13 @@ RSpec.describe RecordReview do
     expect(session.reload.current_item).to eq(items[1])
   end
 
+  it "records the state after the review" do
+    described_class.call(study_session: session, review_item_id: items[0].id, rating: 3)
+    log, item = ReviewLog.sole, items[0].reload
+    expect([ log.state_after, log.stability_after ]).to eq([ item.state, item.stability ])
+    expect(log.state_after).not_to eq(Scheduler::State::NEW)
+  end
+
   it "requeues on Again" do
     described_class.call(study_session: session, review_item_id: items[0].id, rating: 1)
     expect(session.reload.queue).to eq([ items[0].id, items[1].id, items[0].id ])

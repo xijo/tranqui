@@ -2,7 +2,10 @@
 # SECURE_DAYS) or learning (everything in between). Counts cards, not review items. Takes a review item scope.
 class LearningStatus
   SECURE_DAYS = 21
+
+  # "Secure" for a review item, and for the state a review log recorded after the review (see ProgressHistory).
   SECURE_SQL = "CASE WHEN review_items.state = #{Scheduler::State::REVIEW} AND review_items.stability >= #{SECURE_DAYS} THEN 1 ELSE 0 END".freeze
+  SECURE_AFTER_SQL = "(review_logs.state_after = #{Scheduler::State::REVIEW} AND review_logs.stability_after >= #{SECURE_DAYS})".freeze
 
   attr_reader :new, :learning, :secure
 

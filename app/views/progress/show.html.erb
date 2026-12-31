@@ -1,0 +1,54 @@
+<% content_for :title, "Fortschritt · Tranqui" %>
+<div class="flex flex-col gap-6">
+  <section class="card border border-base-300 bg-base-100">
+    <div class="card-body gap-3 px-4">
+      <h1 class="card-title text-2xl">Fortschritt</h1>
+      <% if @status.total.positive? %>
+        <p class="text-sm text-base-content/70"><%= pluralize(@status.total, "Karte", plural: "Karten") %> insgesamt</p>
+        <%= render "lessons/status", status: @status %>
+      <% else %>
+        <p class="text-base-content/70">Noch keine Karten.</p>
+      <% end %>
+    </div>
+  </section>
+
+  <% if @lessons.any? %>
+    <section class="card border border-base-300 bg-base-100">
+      <div class="card-body gap-3 px-4">
+        <h2 class="card-title">Lektionen</h2>
+        <ul class="flex flex-col gap-4">
+          <% @lessons.each do |lesson| %>
+            <li id="<%= dom_id(lesson) %>">
+              <%= link_to lesson, class: "flex flex-col gap-1.5" do %>
+                <div class="flex items-baseline justify-between gap-2">
+                  <span class="font-semibold break-words"><%= lesson.title %></span>
+                  <% if (practiced = @last_reviewed_at[lesson.id]) %>
+                    <span class="shrink-0 text-xs text-base-content/60"><%= practiced_label(practiced) %></span>
+                  <% end %>
+                </div>
+                <%= render "lessons/status", status: lesson.status %>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+      </div>
+    </section>
+  <% end %>
+
+  <section class="card border border-base-300 bg-base-100">
+    <div class="card-body gap-4 px-4">
+      <h2 class="card-title">Letzte <%= ProgressHistory::WEEKS %> Wochen</h2>
+      <% if @history.any? %>
+        <%= render "progress/weeks", history: @history, attribute: :reviews, label: "Wiederholungen", fill: "fill-primary" %>
+        <%= render "progress/weeks", history: @history, attribute: :secured, label: "Sicher geworden", fill: "fill-success" %>
+        <p class="text-xs text-base-content/60">
+          „Sicher geworden“ zählt Richtungen (DE → ES, ES → DE …), die in der Woche sicher wurden, also mindestens
+          <%= LearningStatus::SECURE_DAYS %> Tage halten.
+          <% if (since = @history.secured_recorded_since) %>Das wird seit dem <%= since.strftime("%-d.%-m.%Y") %> aufgezeichnet.<% end %>
+        </p>
+      <% else %>
+        <p class="text-base-content/70">In den letzten <%= ProgressHistory::WEEKS %> Wochen wurde nicht geübt.</p>
+      <% end %>
+    </div>
+  </section>
+</div>

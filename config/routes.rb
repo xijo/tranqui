@@ -16,6 +16,7 @@ Rails.application.routes.draw do
   resources :lessons do
     patch :move, on: :member
   end
+  resource :progress, only: :show, controller: "progress"
   resource :quick_import, only: %i[ new create ]
   resource :backup, only: %i[ show create ]
   resources :api_tokens, only: %i[ create destroy ]

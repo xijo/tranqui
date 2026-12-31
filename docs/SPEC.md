@@ -70,7 +70,8 @@ card_tags          card_id, tag_id
 review_items       card_id, direction (es_de|de_es|cloze|conjugation), due, stability, difficulty, elapsed_days,
                    scheduled_days, learning_steps, reps, lapses, state, last_review_at,
                    unique [card_id, direction], index on due
-review_logs        review_item_id, rating (1–4), answer, result (correct|accent|article|typo|wrong|skipped), reviewed_at
+review_logs        review_item_id, rating (1–4), answer, result (correct|accent|article|typo|wrong|skipped), reviewed_at,
+                   state_after, stability_after   – Zustand nach dem Review, für den Verlauf
 study_sessions     user_id, mode, filter (json: tags, directions), queue (json: Array<review_item_id>),
                    position, requeue_counts (json), finished_at
 ```
@@ -128,6 +129,14 @@ Regeln, die aus dem Prototyp übernommen werden:
 - Frei üben, Kartenliste und Schnell-Import bekommen eine Lektion zur Auswahl, das Bearbeiten-Modal Checkboxen.
   Beim Import werden übersprungene Duplikate trotzdem der Lektion zugeordnet.
 - JSON-Export und -Import tragen pro Karte `lessons` (Titel).
+
+### Fortschritt
+- Seite „Fortschritt“, verlinkt unter den Kacheln der Startseite (kein eigener Tab).
+- Gesamtstatus über alle aktiven Karten (neu / im Lernen / sicher, wie bei den Lektionen), darunter jede Lektion mit
+  Balken, die zuletzt geübte zuerst.
+- Verlauf der letzten 12 Wochen (Montag bis Sonntag, Zeitzone des Nutzers): Wiederholungen pro Woche und Richtungen, die in
+  der Woche sicher geworden sind. Schlichte SVG-Balken, leere Wochen bleiben leer. Keine Vergleiche, keine Ziele, keine
+  Lücken-Markierung.
 
 ### Sprachausgabe
 - Web Speech API mit einer `es-ES`-Stimme, komplett im Browser. Ohne passende Stimme wird nichts angezeigt.

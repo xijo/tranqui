@@ -13,6 +13,9 @@
       <div class="stat-desc">heute</div>
     </div>
   </div>
+  <% if @stats.cards? %>
+    <%= link_to "Fortschritt →", progress_path, class: "-mt-2 self-end text-sm text-base-content/70 hover:text-base-content" %>
+  <% end %>
 
   <% if @stats.due.positive? %>
     <%= button_to "Fällige üben · #{@stats.due}", study_sessions_path, params: { mode: "due" }, class: "btn btn-primary btn-lg btn-block", form: { class: "w-full" } %>

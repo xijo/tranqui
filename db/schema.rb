@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_31_163023) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_31_182208) do
   create_table "api_tokens", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "name", null: false
@@ -113,6 +113,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_163023) do
     t.string "result"
     t.datetime "reviewed_at", null: false
     t.integer "study_session_id"
+    t.integer "state_after"
+    t.float "stability_after"
     t.index ["review_item_id"], name: "index_review_logs_on_review_item_id"
     t.index ["reviewed_at"], name: "index_review_logs_on_reviewed_at"
     t.index ["study_session_id"], name: "index_review_logs_on_study_session_id"

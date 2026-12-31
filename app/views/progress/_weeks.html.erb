@@ -1,0 +1,31 @@
+<%# One bar per week as inline SVG (the CSP allows no inline styles). Empty weeks stay empty. %>
+<% weeks = history.weeks %>
+<% max = [ history.max(attribute), 1 ].max %>
+<% slot = 100.0 / weeks.size %>
+<figure class="flex flex-col gap-1">
+  <figcaption class="flex items-baseline justify-between text-sm">
+    <span class="font-medium"><%= label %></span>
+    <span class="text-xs text-base-content/60"><%= weeks.sum(&attribute) %> insgesamt</span>
+  </figcaption>
+  <svg viewBox="0 0 100 30" preserveAspectRatio="none" class="h-20 w-full" aria-hidden="true">
+    <line x1="0" y1="30" x2="100" y2="30" class="stroke-base-300" stroke-width="0.5" vector-effect="non-scaling-stroke" />
+    <% weeks.each_with_index do |week, index| %>
+      <% value = week.public_send(attribute) %>
+      <% next if value.zero? %>
+      <% height = [ value * 30.0 / max, 1 ].max.round(2) %>
+      <rect x="<%= (index * slot + slot * 0.15).round(2) %>" y="<%= (30 - height).round(2) %>" width="<%= (slot * 0.7).round(2) %>"
+            height="<%= height %>" rx="0.5" class="<%= fill %>"><title><%= week_label(week) %>: <%= value %></title></rect>
+    <% end %>
+  </svg>
+  <div class="grid grid-cols-12 text-[10px] text-base-content/60" aria-hidden="true">
+    <% weeks.each_with_index do |week, index| %>
+      <span class="col-span-1 whitespace-nowrap"><%= week.starts_on.strftime("%-d.%-m.") if (index % 4).zero? %></span>
+    <% end %>
+  </div>
+  <table class="sr-only">
+    <caption><%= label %> pro Woche</caption>
+    <% weeks.each do |week| %>
+      <tr><th scope="row"><%= week_label(week) %></th><td><%= week.public_send(attribute) %></td></tr>
+    <% end %>
+  </table>
+</figure>

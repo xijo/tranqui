@@ -153,3 +153,15 @@ Tools take a lesson by id; `add_cards`, `add_conjugations` and `search_cards` al
 usually knows the chapter name rather than the id. Only the add tools create a missing title, so a typo in a search
 gives an error instead of an empty lesson. Lookups go through the token owner's lessons, so another user's lesson id
 answers "nicht gefunden", like a card id does.
+
+## 15. Progress history
+
+Each review log stores the item's state and stability after the review (`state_after`, `stability_after`). A direction
+"became secure" in the review that left it secure (see #13) when the review before it didn't, so it counts once and again
+only after a relapse. Older logs have no state and aren't reconstructed: replaying FSRS over them would only approximate
+the past, for example after cards were edited or suspended. A review after such a log counts as unknown, not as
+newly secure, and the page says since when this is recorded while that is inside the 12 weeks.
+
+The chart counts directions, not cards, because a card's status depends on all its directions at the same moment, which
+the logs don't capture. Weeks start on Monday in the user's time zone. The lesson rows reuse `LearningStatus`; the "secure"
+thresholds for items and logs sit side by side there.
