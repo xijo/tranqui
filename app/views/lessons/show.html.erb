@@ -1,0 +1,40 @@
+<% content_for :title, "#{@lesson.title} · Tranqui" %>
+<section class="mb-4 card border border-base-300 bg-base-100">
+  <div class="card-body gap-4 px-4">
+    <div class="flex items-start justify-between gap-2">
+      <div class="min-w-0">
+        <h1 class="card-title text-2xl break-words"><%= @lesson.title %></h1>
+        <% if @lesson.description %><p class="break-words text-base-content/70"><%= @lesson.description %></p><% end %>
+      </div>
+      <%= link_to edit_lesson_path(@lesson), class: "btn btn-ghost btn-sm", aria: { label: "Lektion bearbeiten" } do %><%= icon :edit, size: 5 %><% end %>
+    </div>
+
+    <%= render "lessons/status", status: @lesson.status %>
+
+    <% if @stats.due.positive? %>
+      <%= button_to "Fällige üben · #{@stats.due}", study_sessions_path, params: { mode: "due", lesson_id: @lesson.id },
+            class: "btn btn-primary btn-block", form: { class: "w-full" } %>
+    <% elsif @stats.new.positive? %>
+      <%= button_to "Neue lernen · #{[ @stats.new, PracticeFilter::NEW_LIMIT ].min}", study_sessions_path,
+            params: { mode: "new", limit: PracticeFilter::NEW_LIMIT, lesson_id: @lesson.id }, class: "btn btn-primary btn-block", form: { class: "w-full" } %>
+    <% elsif @cards.any? %>
+      <p class="text-center text-base-content/70">Nichts fällig in dieser Lektion.</p>
+    <% end %>
+    <div class="flex flex-wrap gap-2">
+      <% if @cards.any? %><%= link_to "Frei üben", root_path(lesson_id: @lesson.id, anchor: "frei-ueben"), class: "btn btn-sm" %><% end %>
+      <%= link_to new_quick_import_path(lesson_id: @lesson.id), class: "btn btn-sm" do %><%= icon :add, size: 5 %> Karten hinzufügen<% end %>
+    </div>
+  </div>
+</section>
+
+<section class="card border border-base-300 bg-base-100">
+  <div class="card-body gap-1 px-4">
+    <h2 class="card-title"><%= @cards.size == 1 ? "1 Karte" : "#{@cards.size} Karten" %></h2>
+    <% if @cards.empty? %>
+      <p class="py-4 text-center text-base-content/70">
+        Noch keine Karten. Füg welche hinzu, ordne bestehende im Bearbeiten-Fenster zu oder lass Claude per MCP welche anlegen.
+      </p>
+    <% end %>
+    <%= render partial: "cards/card", collection: @cards %>
+  </div>
+</section>

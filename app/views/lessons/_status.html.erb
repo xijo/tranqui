@@ -1,0 +1,22 @@
+<%# status: LearningStatus. A stacked bar (SVG, because the CSP allows no inline styles) and a legend. %>
+<div class="flex flex-col gap-1.5">
+  <% if status.total.positive? %>
+    <svg viewBox="0 0 100 1" preserveAspectRatio="none" class="h-2 w-full overflow-hidden rounded-full" role="img"
+         aria-label="<%= LessonsHelper::STATUS_LABELS.map { |bucket, label| "#{status.public_send(bucket)} #{label}" }.join(", ") %>">
+      <% x = 0 %>
+      <% %i[secure learning new].each do |bucket| %>
+        <% width = status.percent(bucket) %>
+        <rect x="<%= x %>" y="0" width="<%= width %>" height="1" class="<%= LessonsHelper::STATUS_FILLS[bucket] %>" />
+        <% x += width %>
+      <% end %>
+    </svg>
+  <% end %>
+  <div class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-base-content/70">
+    <% %i[secure learning new].each do |bucket| %>
+      <span class="inline-flex items-center gap-1">
+        <span class="inline-block size-2 rounded-full <%= LessonsHelper::STATUS_DOTS[bucket] %>"></span>
+        <%= status.public_send(bucket) %> <%= LessonsHelper::STATUS_LABELS[bucket] %>
+      </span>
+    <% end %>
+  </div>
+</div>

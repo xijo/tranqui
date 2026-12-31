@@ -28,6 +28,18 @@
         <%= form.text_area :notes, rows: 2, class: "textarea w-full" %>
         <%= form.label :tag_names, "Tags", class: "fieldset-legend" %>
         <%= form.text_field :tag_names, value: @card.tag_names.join(" "), autocapitalize: "off", class: "input w-full" %>
+        <% if (lessons = Current.user.lessons.ordered).any? %>
+          <fieldset class="fieldset">
+            <legend class="fieldset-legend">Lektionen</legend>
+            <%= hidden_field_tag "card[lesson_ids][]", "", id: nil %>
+            <div class="flex flex-wrap gap-2">
+              <% lessons.each do |lesson| %>
+                <%= check_box_tag "card[lesson_ids][]", lesson.id, @card.lesson_ids.include?(lesson.id), id: "card_lesson_#{lesson.id}",
+                      class: "btn btn-xs rounded-full", aria: { label: lesson.title } %>
+              <% end %>
+            </div>
+          </fieldset>
+        <% end %>
         <% if @card.vocab? %>
           <fieldset class="fieldset">
             <legend class="fieldset-legend">Richtungen</legend>

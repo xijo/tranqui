@@ -2,7 +2,7 @@
 #
 #   { "version": 1, "exported_at": "…", "cards": [
 #     { "es": "el perro", "de": "der Hund", "hint": null, "notes": null, "tags": ["tiere"], "suspended": false,
-#       "directions": ["de_es", "es_de"], "review_items": [{ "direction": "de_es", "due": "…", "stability": 3.2, … }] } ] }
+#       "lessons": ["Kapitel 1"], "directions": ["de_es", "es_de"], "review_items": [{ "direction": "de_es", "due": "…", "stability": 3.2, … }] } ] }
 class CardBackup
   VERSION = 1
   CARD_ATTRIBUTES = %w[es de hint notes suspended].freeze
@@ -10,7 +10,7 @@ class CardBackup
   class InvalidFile < StandardError; end
 
   def self.dump(cards, progress: false, now: Time.current)
-    cards = cards.includes(:tags, :review_items).order(:id)
+    cards = cards.includes(:tags, :lessons, :review_items).order(:id)
     { version: VERSION, exported_at: now.iso8601, cards: cards.map { card_entry(it, progress:) } }
   end
 
@@ -27,6 +27,7 @@ class CardBackup
 
   def self.card_entry(card, progress:)
     entry = card.slice(*CARD_ATTRIBUTES).merge("tags" => card.tag_names)
+    entry["lessons"] = card.lessons.map(&:title).sort if card.lessons.any?
     entry["directions"] = card.directions if card.vocab?
     entry["review_items"] = card.review_items.sort_by(&:direction).map { item_entry(it) } if progress
     entry
@@ -40,7 +41,7 @@ class CardBackup
   end
 
   def self.import_entry(card)
-    entry = card.slice(*CARD_ATTRIBUTES, "tags", "directions").symbolize_keys
+    entry = card.slice(*CARD_ATTRIBUTES, "tags", "lessons", "directions").symbolize_keys
     entry[:review_items] = card["review_items"].select { it.is_a?(Hash) } if card["review_items"].is_a?(Array)
     entry
   end

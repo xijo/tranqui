@@ -131,3 +131,18 @@ Sign-in and the session cookie check `User.unblocked`, API tokens `User.active` 
 The content security policy allows only this host. Importmap and Turbo get a nonce that is stable per session.
 The server posts reminders to subscription endpoints, so they must be HTTPS URLs of a known push service
 (FCM, Mozilla, Apple, Windows). Quick import takes at most 1000 lines, a JSON import at most 10 MB.
+
+## 13. Lessons next to tags
+
+A lesson (`lessons`, `lesson_cards`) is a curated collection to practice and later to share, such as a book chapter.
+Tags stay as loose labels. A card can be in several lessons, and its progress belongs to the card, so practicing either lesson moves the same card.
+`Card#lesson_ids=` only accepts the user's own lessons, and `Lesson#add_cards` only the user's own cards.
+`lesson_cards` keeps insertion order and has no position column until someone needs to reorder cards inside a lesson.
+
+`LearningStatus` counts cards, not review items: *neu* when no direction was practiced, *sicher* when every direction is in
+review with a stability of at least 21 days (the interval FSRS would wait three weeks for at retention 0.9), otherwise *im Lernen*.
+Suspended cards don't count. The practice buttons keep counting review items, like the home page.
+
+Progress bars are inline SVG, because the CSP allows no inline `style` attributes.
+On phones the nav shows only icons, except for the active entry, so five entries fit into 390 px.
+Skipped duplicates in an import still join the target lesson, so a chapter is complete even when a word is already known.

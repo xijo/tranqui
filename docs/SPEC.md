@@ -6,7 +6,9 @@ Commit `77cc177` (`reference/prototype/`: `server/cards.ts`, `server/mcp.ts`, `p
 
 ## Produktprinzipien (nicht verhandelbar)
 
-1. **Keine Gängelei.** Keine Streaks, keine Tagesziele, keine Gamification, kein „247 Karten überfällig“.
+1. **Keine Gängelei, aber sichtbarer Fortschritt.** Keine Streaks, keine Tagesziele, keine Badges, keine Zähler, die ein
+   schlechtes Gewissen machen („247 Karten überfällig“). Die Motivation kommt von innen. Fortschritt zu sehen ist aber erwünscht:
+   wo ich stehe, wo ich weitermachen kann, wie eine Lektion von neu zu sicher wird (pro Lektion, als Übersicht, als Verlauf).
    Push-Nachrichten gibt es nur als Erinnerung, die der Nutzer selbst einschaltet (siehe Erinnerungen), ohne Zahlen. Fällige Karten sind ein Angebot. Standardmäßig holt eine Session 20 Karten.
 2. **Selbst schreiben statt umdrehen.** Jede Abfrage ist ein Eingabefeld. „Aufdecken“ gibt es nur als Ausweg.
 3. **Eigene Inhalte, schnell rein.** Schnell-Import per Textzeilen und MCP-Tools für Claude.
@@ -60,6 +62,8 @@ sessions           user_id, ip_address, user_agent           (Generator)
 api_tokens         user_id, name, token_digest, last_used_at, created_at
                    – Token wird nur einmal im Klartext angezeigt, gespeichert wird ein SHA256-Digest
 
+lessons            user_id, title (unique pro user), description, position, timestamps
+lesson_cards       lesson_id, card_id, unique [lesson_id, card_id]          – eine Karte kann in mehreren Lektionen sein
 cards              user_id, kind (vocab|cloze|conjugation), es, de, hint, notes, suspended (bool), timestamps
 tags               user_id, name (normalisiert: lowercase, Leerzeichen → "-"), unique [user_id, name]
 card_tags          card_id, tag_id
@@ -109,6 +113,21 @@ Regeln, die aus dem Prototyp übernommen werden:
 - **Ende:** „x / y gut“ und die Liste der Karten, die gehakt haben, dazu „Übersicht“ und „Weiter üben“.
 - **✎ in der Session:** Modal zum Bearbeiten (alle Felder, Tags, Richtungen) mit Pausieren und Löschen (zweistufig,
   kein `confirm()`). Danach geht es mit der aktualisierten Karte weiter, eine pausierte oder gelöschte Karte fliegt aus der Queue.
+
+### Lektionen
+- Eine Lektion ist eine benannte Sammlung von Karten (ein Buchkapitel, ein Thema wie „Por y para“). Tags bleiben lose
+  Labels (Wortart, Thema). Eine Karte kann in mehreren Lektionen sein, der Lernstand gehört zur Karte.
+- **Status** pro Karte: *neu* (noch nie geübt), *sicher* (alle Richtungen im Review mit Stabilität ≥ 21 Tagen), sonst
+  *im Lernen*. Pausierte Karten zählen nicht.
+- Tab „Lektionen“: Liste mit Titel, Beschreibung, Fortschrittsbalken (neu / im Lernen / sicher) und „zuletzt geübt“.
+  Reihenfolge mit Hoch/Runter. „Neue Lektion“ oder „Aus Tag anlegen“ (übernimmt die Karten eines Tags, der Tag bleibt).
+- Lektionsseite: Status, Üben-Buttons wie auf der Startseite (fällig → neu → ruhiger Text), nur für diese Lektion,
+  „Frei üben“ mit der Lektion vorausgewählt, „Karten hinzufügen“ und die Kartenliste.
+- Startseite: unter dem Primär-Button ein ruhiger Link „Weiter mit …“ zur zuletzt geübten Lektion, die noch neue oder
+  lernende Karten hat.
+- Frei üben, Kartenliste und Schnell-Import bekommen eine Lektion zur Auswahl, das Bearbeiten-Modal Checkboxen.
+  Beim Import werden übersprungene Duplikate trotzdem der Lektion zugeordnet.
+- JSON-Export und -Import tragen pro Karte `lessons` (Titel).
 
 ### Sprachausgabe
 - Web Speech API mit einer `es-ES`-Stimme, komplett im Browser. Ohne passende Stimme wird nichts angezeigt.
@@ -246,8 +265,15 @@ Jeden Meilenstein mit grünen Tests abschließen und committen. Danach kurz zusa
    mit `push` und `notificationclick`.
 10. **Konjugation und schwierige Karten:** Konjugationskarten (Web, Schnell-Import, MCP), Lapse-Hinweis,
     MCP-Tool `get_recent_mistakes`.
-11. *(optional)* OAuth für MCP, Offline-Reviews, eine ruhige Statistik je Tag-Label (neu / im Lernen / sicher, ohne Verlauf
-    und ohne Ziele).
+11. *(optional)* OAuth für MCP, Offline-Reviews.
+12. **Lektionen:** Modell, Tab, Lektionsseite mit Status und Üben, Filter in Frei üben, Kartenliste und Schnell-Import,
+    „Weiter mit …“ auf der Startseite, Export/Import.
+13. **Lektionen per MCP:** `list_lessons`, `create_lesson`, `update_lesson`, `delete_lesson`, `add_to_lesson`,
+    `remove_from_lesson`; `add_cards`/`add_conjugations` mit `lesson`, `search_cards` mit Lektionsfilter.
+14. **Fortschritt:** Zustand nach jedem Review in `review_logs`, Seite „Fortschritt“ mit Gesamtstatus, Lektionen und einem
+    ruhigen Wochenverlauf (Reviews und neu sichere Karten, 12 Wochen, ohne Vergleiche und Ziele).
+15. **Teilen & Abonnieren:** Lektion per Link teilen, Vorschau, abonnieren als Kopie, die Änderungen der Quelle folgt,
+    solange die Karte lokal nicht bearbeitet wurde.
 
 ## Definition of Done (pro Feature)
 - Läuft auf einem 390 px breiten Viewport mit einer Hand bedienbar.

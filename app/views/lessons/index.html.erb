@@ -1,0 +1,50 @@
+<% content_for :title, "Lektionen · Tranqui" %>
+<section class="card border border-base-300 bg-base-100">
+  <div class="card-body gap-4 px-4">
+    <div class="flex items-center justify-between gap-2">
+      <h1 class="card-title text-2xl">Lektionen</h1>
+      <%= link_to "Neue Lektion", new_lesson_path, class: "btn btn-primary btn-sm" %>
+    </div>
+
+    <% if @lessons.empty? %>
+      <p class="py-4 text-center text-base-content/70">
+        Noch keine Lektionen. Eine Lektion bündelt Karten, zum Beispiel ein Kapitel aus deinem Buch oder ein Thema wie „Por y para“.
+      </p>
+    <% end %>
+
+    <ul class="flex flex-col gap-3">
+      <% @lessons.each_with_index do |lesson, index| %>
+        <li id="<%= dom_id(lesson) %>" class="flex items-start gap-2 rounded-box border border-base-300 p-3">
+          <%= link_to lesson, class: "flex min-w-0 flex-1 flex-col gap-2" do %>
+            <div>
+              <div class="font-semibold break-words"><%= lesson.title %></div>
+              <% if lesson.description %><div class="text-sm break-words text-base-content/70"><%= lesson.description %></div><% end %>
+            </div>
+            <%= render "lessons/status", status: lesson.status %>
+            <% if (practiced = @last_reviewed_at[lesson.id]) %>
+              <div class="text-xs text-base-content/60">Zuletzt geübt <%= practiced_label(practiced) %></div>
+            <% end %>
+          <% end %>
+          <% if @lessons.size > 1 %>
+            <div class="flex flex-col">
+              <%= button_to "↑", move_lesson_path(lesson, direction: "up"), method: :patch, disabled: index.zero?,
+                    class: "btn btn-ghost btn-xs", aria: { label: "#{lesson.title} nach oben" } %>
+              <%= button_to "↓", move_lesson_path(lesson, direction: "down"), method: :patch, disabled: index == @lessons.size - 1,
+                    class: "btn btn-ghost btn-xs", aria: { label: "#{lesson.title} nach unten" } %>
+            </div>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+
+    <% if @tags.any? %>
+      <%= form_with url: lessons_path, class: "flex flex-col gap-1" do |form| %>
+        <%= form.label :tag, "Aus Tag anlegen (die Karten kommen mit, der Tag bleibt)", class: "fieldset-legend" %>
+        <div class="flex gap-2">
+          <%= form.select :tag, @tags.map(&:name), {}, class: "select min-w-0 flex-1" %>
+          <%= form.button "Anlegen", class: "btn" %>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+</section>

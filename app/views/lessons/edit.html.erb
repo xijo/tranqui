@@ -1,0 +1,10 @@
+<% content_for :title, "#{@lesson.title} bearbeiten · Tranqui" %>
+<section class="card border border-base-300 bg-base-100">
+  <div class="card-body gap-3">
+    <h1 class="card-title text-2xl">Lektion bearbeiten</h1>
+    <%= render "form", lesson: @lesson %>
+    <div class="divider my-1"></div>
+    <%= button_to "Lektion löschen", @lesson, method: :delete, class: "btn btn-ghost btn-sm self-start text-error",
+          data: { controller: "arm", action: "arm#confirm", arm_label_value: "Wirklich löschen? Die Karten bleiben." } %>
+  </div>
+</section>

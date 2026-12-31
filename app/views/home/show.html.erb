@@ -31,10 +31,16 @@
       <p class="text-base-content/70">Nichts fällig. Üb frei, wenn du Lust hast – oder lass es.</p>
     </div>
   <% end %>
+
+  <% if @continue %>
+    <%= link_to @continue, class: "flex items-center gap-2 self-center text-sm text-base-content/70 hover:text-base-content" do %>
+      <%= icon :lessons, size: 5 %> Weiter mit <span class="font-semibold"><%= @continue.title %></span> →
+    <% end %>
+  <% end %>
 </section>
 
 <% if @stats.cards? %>
-  <section class="card border border-base-300 bg-base-100">
+  <section id="frei-ueben" class="card border border-base-300 bg-base-100">
     <%= form_with url: study_sessions_path, scope: :filter, class: "card-body gap-4" do |form| %>
       <h2 class="card-title">Frei üben</h2>
 
@@ -57,6 +63,18 @@
           <% end %>
         </div>
       </fieldset>
+
+      <% if @lessons.any? %>
+        <fieldset class="fieldset">
+          <legend class="fieldset-legend">Lektion</legend>
+          <div class="flex flex-wrap gap-2">
+            <%= form.radio_button :lesson_id, "", checked: @filter.lesson_id.nil?, class: "btn btn-sm rounded-full", aria: { label: "Alle" } %>
+            <% @lessons.each do |lesson| %>
+              <%= form.radio_button :lesson_id, lesson.id, checked: @filter.lesson_id == lesson.id, class: "btn btn-sm rounded-full", aria: { label: lesson.title } %>
+            <% end %>
+          </div>
+        </fieldset>
+      <% end %>
 
       <% if @tags.any? %>
         <fieldset class="fieldset">

@@ -1,7 +1,8 @@
-# The three numbers on the home page.
+# The three numbers on the home page. With a lesson, only its cards count.
 class PracticeStats
-  def initialize(user, now: Time.current)
+  def initialize(user, lesson: nil, now: Time.current)
     @user = user
+    @lesson = lesson
     @now = now
   end
 
@@ -23,6 +24,6 @@ class PracticeStats
 
   private
     def items
-      @user.review_items.active
+      @lesson ? @lesson.review_items : @user.review_items.active
     end
 end

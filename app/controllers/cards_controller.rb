@@ -8,7 +8,9 @@ class CardsController < ApplicationController
     @query = params[:q].to_s
     @tags = Array(params[:tags]).compact_blank
     @page = [ params[:page].to_i, 1 ].max
-    cards = Current.user.cards.search(@query).merge(Card.tagged_with_all(@tags))
+    @lessons = Current.user.lessons.ordered
+    @lesson = @lessons.find { it.id == params[:lesson_id].to_i }
+    cards = Current.user.cards.search(@query).merge(Card.tagged_with_all(@tags)).merge(Card.in_lesson(@lesson&.id))
     @total = cards.count
     @cards = cards.includes(:tags).order(id: :desc).offset((@page - 1) * PER_PAGE).limit(PER_PAGE)
     @more = @total > @page * PER_PAGE
@@ -42,7 +44,7 @@ class CardsController < ApplicationController
     end
 
     def card_params
-      params.expect(card: [ :es, :de, :hint, :notes, :tag_names, :suspended, directions: [] ])
+      params.expect(card: [ :es, :de, :hint, :notes, :tag_names, :suspended, directions: [], lesson_ids: [] ])
     end
 
     # Closes the modal and updates the card row or the study session it was opened from.

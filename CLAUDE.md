@@ -20,8 +20,9 @@ Der Node-Prototyp, nach dem die App gebaut wurde, ist nur noch in der Git-Histor
   Theme in `app/assets/tailwind/application.css`. daisyUI-Komponenten zuerst, Utility-Klassen für Layout.
 - Icons: OpenMoji über den Helper `icon(:name)`. Neue Icons als SVG nach `app/assets/images/openmoji/` und in `ApplicationHelper::ICONS`.
 - Tests: RSpec mit FactoryBot, keine Fixtures. Nur Ruby-Specs: Model, Interactor, Request. Keine Browser- oder System-Specs.
-- Keine Streaks, Ziele oder Badges einbauen, auch nicht „nur optional“. Push-Nachrichten nur als Erinnerung, die der
-  Nutzer selbst einschaltet (siehe Produktprinzipien und Erinnerungen in der Spec).
+- Keine Streaks, Ziele, Badges oder Zähler, die ein schlechtes Gewissen machen, auch nicht „nur optional“. Fortschritt
+  zeigen ist erwünscht (wo stehe ich, wo mache ich weiter), aber ohne zu drängeln. Push-Nachrichten nur als Erinnerung,
+  die der Nutzer selbst einschaltet (siehe Produktprinzipien und Erinnerungen in der Spec).
 
 ## Befehle
 - `bin/dev` für den Dev-Server

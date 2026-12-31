@@ -2,6 +2,7 @@ module ApplicationHelper
   ICONS = {
     practice: "1F4DA",
     cards: "1F5C2",
+    lessons: "1F4D6",
     add: "2795",
     edit: "270F",
     settings: "2699",
@@ -52,7 +53,7 @@ module ApplicationHelper
   def nav_link(label, path, section, icon:, **options)
     active = content_for(:nav).presence&.to_sym == section || controller_name.to_sym == section
     link_to path, class: [ "btn btn-ghost btn-sm gap-1.5", { "btn-active": active } ], aria: { current: ("page" if active) }, **options do
-      safe_join([ icon(icon, size: 5), tag.span(label, class: options[:title] ? "sr-only" : nil) ])
+      safe_join([ icon(icon, size: 5), tag.span(label, class: options[:title] ? "sr-only" : ("max-sm:sr-only" unless active)) ])
     end
   end
 end

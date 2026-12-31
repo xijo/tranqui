@@ -14,6 +14,7 @@ class PracticeFilter
   attribute :mode, :string, default: "free"
   attribute :directions, default: -> { DEFAULT_DIRECTIONS.dup }
   attribute :tags, default: -> { [] }
+  attribute :lesson_id, :integer
   attribute :limit, :integer, default: 20
 
   validates :mode, inclusion: { in: MODES }
@@ -42,6 +43,6 @@ class PracticeFilter
   end
 
   def to_h
-    attributes
+    attributes.compact
   end
 end

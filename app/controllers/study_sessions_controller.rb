@@ -5,7 +5,7 @@ class StudySessionsController < ApplicationController
     if result.success?
       redirect_to result.study_session
     else
-      redirect_to root_path, alert: result.error
+      redirect_back_or_to root_path, alert: result.error
     end
   end
 
@@ -14,9 +14,9 @@ class StudySessionsController < ApplicationController
   end
 
   private
-    # The free-practice form sends filter[…], the home buttons only mode and limit.
+    # The free-practice form sends filter[…], the home and lesson buttons only mode, limit and lesson_id.
     def filter
-      attributes = params.key?(:filter) ? params.expect(filter: [ :mode, :limit, directions: [], tags: [] ]) : params.permit(:mode, :limit)
+      attributes = params.key?(:filter) ? params.expect(filter: [ :mode, :limit, :lesson_id, directions: [], tags: [] ]) : params.permit(:mode, :limit, :lesson_id)
       PracticeFilter.parse(attributes.to_h.compact_blank)
     end
 end

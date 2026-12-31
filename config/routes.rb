@@ -13,6 +13,9 @@ Rails.application.routes.draw do
   end
   resource :settings, only: %i[ show update ]
   resources :cards, only: %i[ index edit update destroy ]
+  resources :lessons do
+    patch :move, on: :member
+  end
   resource :quick_import, only: %i[ new create ]
   resource :backup, only: %i[ show create ]
   resources :api_tokens, only: %i[ create destroy ]

@@ -6,6 +6,8 @@ class Card < ApplicationRecord
   belongs_to :user
   has_many :card_tags, dependent: :delete_all
   has_many :tags, through: :card_tags
+  has_many :lesson_cards, dependent: :delete_all
+  has_many :lessons, through: :lesson_cards
   has_many :review_items, dependent: :destroy
 
   enum :kind, { vocab: "vocab", cloze: "cloze", conjugation: "conjugation" }, validate: true
@@ -25,6 +27,7 @@ class Card < ApplicationRecord
     names = Array(names).map { Tag.normalize(it) }.compact_blank.uniq
     names.empty? ? all : where(id: CardTag.joins(:tag).where(tags: { name: names }).group(:card_id).having("COUNT(*) = ?", names.size).select(:card_id))
   }
+  scope :in_lesson, ->(lesson_id) { lesson_id.blank? ? all : where(id: LessonCard.where(lesson_id:).select(:card_id)) }
   scope :search, ->(query) {
     next all if query.blank?
     pattern = "%#{sanitize_sql_like(query.strip)}%"
@@ -90,6 +93,11 @@ class Card < ApplicationRecord
   def spoken_es
     return conjugation.spoken if conjugation?
     display_es.split(";").map(&:strip).compact_blank.join(", ")
+  end
+
+  # Only the user's own lessons, so a form or an MCP call cannot add a card to someone else's lesson.
+  def lesson_ids=(ids)
+    super(user.lessons.where(id: Array(ids).compact_blank).pluck(:id))
   end
 
   def tag_names

@@ -56,4 +56,28 @@ RSpec.describe ImportCards do
     expect(result.error).to eq("Der Lernstand in der Datei ist ungültig.")
     expect(Card.where(user:)).to be_empty
   end
+
+  it "puts new cards and skipped duplicates into the given lesson" do
+    lesson = create(:lesson, user:)
+    known = create(:card, user:, es: "el perro")
+    result = described_class.call(user:, lesson:, entries: [ { es: "el perro", de: "der Hund" }, { es: "el gato", de: "die Katze" } ])
+    expect(lesson.cards).to contain_exactly(known, *result.created)
+  end
+
+  it "creates lessons by title from the entries" do
+    existing = create(:lesson, user:, title: "Kapitel 1")
+    result = described_class.call(user:, entries: [
+      { es: "el gato", de: "die Katze", lessons: [ "Kapitel 1", "Tiere" ] },
+      { es: "el pez", de: "der Fisch", lessons: [ "Tiere" ] }
+    ])
+    expect(existing.cards.map(&:es)).to eq([ "el gato" ])
+    expect(user.lessons.find_by!(title: "Tiere").cards.map(&:es)).to contain_exactly("el gato", "el pez")
+    expect(result.created.size).to eq(2)
+  end
+
+  it "refuses another user's lesson" do
+    result = described_class.call(user:, lesson: create(:lesson), entries: [ { es: "el gato", de: "die Katze" } ])
+    expect(result.error).to eq("Unbekannte Lektion.")
+    expect(user.cards).to be_empty
+  end
 end

@@ -6,6 +6,10 @@
           data: { controller: "search", turbo_frame: "cards", turbo_action: "advance" } do %>
       <%= search_field_tag :q, @query, placeholder: "Suchen …", autocomplete: "off", class: "input w-full",
             aria: { label: "Suchen" }, data: { action: "input->search#submit" } %>
+      <% if @lessons.any? %>
+        <%= select_tag :lesson_id, options_from_collection_for_select(@lessons, :id, :title, @lesson&.id), include_blank: "Alle Lektionen",
+              class: "select select-sm w-full", aria: { label: "Lektion" }, data: { action: "search#submit" } %>
+      <% end %>
       <% if @all_tags.any? %>
         <div class="flex flex-wrap gap-2">
           <% @all_tags.each do |tag| %>
@@ -18,12 +22,12 @@
 
     <%= turbo_frame_tag "cards" do %>
       <p class="text-sm text-base-content/60"><%= @total == 1 ? "1 Karte" : "#{@total} Karten" %></p>
-      <% if @total.zero? && @query.blank? && @tags.empty? %>
+      <% if @total.zero? && @query.blank? && @tags.empty? && @lesson.nil? %>
         <p class="py-6 text-center text-base-content/70">
           Noch keine Karten. <%= link_to "Karten hinzufügen", new_quick_import_path, class: "link", data: { turbo_frame: "_top" } %>
         </p>
       <% end %>
-      <%= render "page", cards: @cards, page: @page, more: @more, query: @query, tags: @tags %>
+      <%= render "page", cards: @cards, page: @page, more: @more, query: @query, tags: @tags, lesson: @lesson %>
     <% end %>
   </div>
 </section>

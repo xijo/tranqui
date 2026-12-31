@@ -12,6 +12,10 @@
           placeholder: "el perro = der Hund\nla casa = das Haus\nYo {{tengo}} dos hermanos. = Ich habe zwei Geschwister. | tener\nElla {{es}} de Alemania. = Sie ist aus Deutschland. | ser/estar\ntener (presente): tengo, tienes, tiene, tenemos, tenéis, tienen = haben",
           data: { quick_import_target: "input", action: "input->quick-import#preview focus->accents#remember" } %>
     <%= render "shared/accent_bar" %>
+    <% if @lessons.any? %>
+      <%= label_tag :lesson_id, "Lektion", class: "fieldset-legend" %>
+      <%= select_tag :lesson_id, options_from_collection_for_select(@lessons, :id, :title, @lesson&.id), include_blank: "Keine", class: "select w-full" %>
+    <% end %>
     <%= label_tag :tags, "Tags für alle", class: "fieldset-legend" %>
     <%= text_field_tag :tags, @tags, placeholder: "z.B. lektion-5 verb", autocapitalize: "off", class: "input w-full" %>
     <ul data-quick-import-target="preview" class="text-sm" aria-live="polite"></ul>

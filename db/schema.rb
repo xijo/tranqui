@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_29_151153) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_31_163023) do
   create_table "api_tokens", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "name", null: false
@@ -54,6 +54,25 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_151153) do
     t.index ["created_by_id"], name: "index_invitations_on_created_by_id"
     t.index ["token"], name: "index_invitations_on_token", unique: true
     t.index ["used_by_id"], name: "index_invitations_on_used_by_id"
+  end
+
+  create_table "lesson_cards", force: :cascade do |t|
+    t.integer "lesson_id", null: false
+    t.integer "card_id", null: false
+    t.datetime "created_at", null: false
+    t.index ["card_id"], name: "index_lesson_cards_on_card_id"
+    t.index ["lesson_id", "card_id"], name: "index_lesson_cards_on_lesson_id_and_card_id", unique: true
+  end
+
+  create_table "lessons", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "title", null: false
+    t.text "description"
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "title"], name: "index_lessons_on_user_id_and_title", unique: true
+    t.index ["user_id"], name: "index_lessons_on_user_id"
   end
 
   create_table "push_subscriptions", force: :cascade do |t|
@@ -154,6 +173,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_151153) do
   add_foreign_key "cards", "users", on_delete: :cascade
   add_foreign_key "invitations", "users", column: "created_by_id"
   add_foreign_key "invitations", "users", column: "used_by_id"
+  add_foreign_key "lesson_cards", "cards", on_delete: :cascade
+  add_foreign_key "lesson_cards", "lessons", on_delete: :cascade
+  add_foreign_key "lessons", "users", on_delete: :cascade
   add_foreign_key "push_subscriptions", "users"
   add_foreign_key "review_items", "cards", on_delete: :cascade
   add_foreign_key "review_logs", "review_items", on_delete: :cascade
