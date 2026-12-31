@@ -24,21 +24,16 @@ class AddConjugationsTool < ApplicationTool
           },
           required: %w[verb tense forms de]
         }
-      }
+      },
+      lesson: LESSON_SCHEMA
     },
     required: %w[conjugations]
   )
 
-  def self.call(conjugations:, server_context:)
+  def self.call(conjugations:, server_context:, lesson: nil)
     entries = conjugations.map do |conjugation|
       conjugation.slice(:de, :hint, :notes, :tags).merge(es: Card::Conjugation.format(**conjugation.slice(:verb, :tense, :forms)))
     end
-    result = ImportCards.call(user: server_context[:user], entries:)
-    data = {
-      created: result.created.map { it.slice(:id, :kind, :es, :de).merge(tags: it.tag_names) },
-      skipped_duplicates: result.skipped
-    }
-    data[:invalid] = result.invalid if result.invalid.any?
-    json(data)
+    import(server_context[:user], entries, lesson:)
   end
 end

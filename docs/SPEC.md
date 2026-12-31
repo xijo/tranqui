@@ -204,6 +204,11 @@ wichtig. Alle Tools arbeiten nur auf den Daten des Token-Besitzers.
   Damit kann Claude gezielte Übungssätze schreiben.
 - `get_weak_cards(limit?, tags?)`, inklusive der letzten 3 falschen Antworten pro Item
 - `update_card(id, …)` und `delete_card(id)`
+- `list_lessons()` mit Anzahl Karten, Status (neu / im Lernen / sicher) und zuletzt geübt
+- `create_lesson(title?, description?, from_tag?)`, `update_lesson(id, …)`, `delete_lesson(id)` (Karten bleiben)
+- `add_to_lesson(lesson_id, card_ids[])`, `remove_from_lesson(lesson_id, card_ids[])`
+- `add_cards` und `add_conjugations` nehmen `lesson` (id oder Titel, ein unbekannter Titel legt sie an) und ordnen auch
+  übersprungene Duplikate zu (`assigned_existing`). `search_cards` filtert mit `lesson` und zeigt pro Karte ihre Lektionen.
 
 Server-Instructions wie im Prototyp (Lernender ist Deutsch-Muttersprachler auf A1, vorhandene Tags wiederverwenden,
 für Verben lieber Lückentexte, kurze Sätze auf A1-Niveau).

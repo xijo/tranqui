@@ -10,7 +10,8 @@ RSpec.describe "MCP" do
       expect(body.dig("result", "instructions")).to start_with("Spanisch-Vokabeltrainer (Lernender: Deutsch-Muttersprachler, Niveau A1).")
 
       tools = mcp_request("tools/list").dig("result", "tools")
-      expect(tools.map { it["name"] }).to eq(%w[add_cards add_conjugations search_cards list_tags get_weak_cards get_recent_mistakes update_card delete_card])
+      expect(tools.map { it["name"] }).to eq(%w[add_cards add_conjugations search_cards list_tags get_weak_cards get_recent_mistakes update_card delete_card
+        list_lessons create_lesson update_lesson delete_lesson add_to_lesson remove_from_lesson])
       add_cards = tools.first
       expect(add_cards.dig("inputSchema", "properties", "cards", "items", "properties", "es", "description")).to start_with("Spanische Seite.")
       expect(add_cards.dig("inputSchema", "properties", "cards", "maxItems")).to eq(200)
@@ -150,6 +151,61 @@ RSpec.describe "MCP" do
     end
   end
 
+  describe "lessons" do
+    def tool_error(name, **arguments)
+      result = mcp_request("tools/call", { name:, arguments: })["result"]
+      result["isError"] ? result["content"].first["text"] : raise("expected an error from #{name}")
+    end
+
+    it "create_lesson, update_lesson and list_lessons manage lessons with their status" do
+      created = call_tool("create_lesson", title: "Kapitel 3", description: "Familie")
+      expect(created).to include("title" => "Kapitel 3", "cards" => 0, "status" => { "new" => 0, "learning" => 0, "secure" => 0 })
+      expect(tool_error("create_lesson", title: "Kapitel 3")).to include("gibt es schon")
+
+      create(:card, user:, tag_names: "lektion-1")
+      from_tag = call_tool("create_lesson", from_tag: "lektion-1")
+      expect(from_tag).to include("title" => "lektion-1", "cards" => 1, "status" => include("new" => 1))
+
+      updated = call_tool("update_lesson", id: created["id"], title: "Kapitel 4", description: nil)
+      expect(updated).to include("title" => "Kapitel 4", "description" => nil)
+
+      expect(call_tool("list_lessons")["lessons"].map { it["title"] }).to eq([ "Kapitel 4", "lektion-1" ])
+    end
+
+    it "add_cards and add_conjugations file cards into a lesson by title or id, duplicates included" do
+      known = create(:card, user:, es: "el perro")
+      result = call_tool("add_cards", lesson: "Kapitel 5", cards: [ { es: "el perro", de: "der Hund" }, { es: "el gato", de: "die Katze" } ])
+      lesson = user.lessons.find_by!(title: "Kapitel 5")
+      expect(result).to include("lesson" => { "id" => lesson.id, "title" => "Kapitel 5" }, "assigned_existing" => [ known.id ])
+      expect(lesson.cards.map(&:es)).to contain_exactly("el perro", "el gato")
+
+      call_tool("add_conjugations", lesson: lesson.id, conjugations: [ { verb: "ser", tense: "presente", forms: %w[soy eres es somos sois son], de: "sein" } ])
+      expect(lesson.cards.reload.size).to eq(3)
+      expect(tool_error("add_cards", lesson: 999_999, cards: [ { es: "la casa", de: "das Haus" } ])).to eq("Lektion 999999 nicht gefunden")
+      expect(user.cards.find_by(es: "la casa")).to be_nil
+    end
+
+    it "add_to_lesson, remove_from_lesson, search_cards and delete_lesson" do
+      lesson = create(:lesson, user:, title: "Por y para")
+      por, para = create(:card, user:, es: "por"), create(:card, user:, es: "para")
+
+      added = call_tool("add_to_lesson", lesson_id: lesson.id, card_ids: [ por.id, para.id, 999_999 ])
+      expect(added).to include("not_found" => [ 999_999 ], "lesson" => include("cards" => 2))
+      expect(call_tool("add_to_lesson", lesson_id: lesson.id, card_ids: [ por.id ])["lesson"]["cards"]).to eq(2)
+
+      found = call_tool("search_cards", lesson: "Por y para")
+      expect(found["total"]).to eq(2)
+      expect(found["cards"].first["lessons"]).to eq([ "Por y para" ])
+      expect(tool_error("search_cards", lesson: "Gibt es nicht")).to eq("Lektion Gibt es nicht nicht gefunden")
+
+      expect(call_tool("remove_from_lesson", lesson_id: lesson.id, card_ids: [ para.id ])["removed"]).to eq(1)
+      expect(call_tool("search_cards", lesson: lesson.id)["cards"].map { it["es"] }).to eq([ "por" ])
+
+      expect(call_tool("delete_lesson", id: lesson.id)).to eq("deleted" => { "id" => lesson.id, "title" => "Por y para" })
+      expect(user.cards.count).to eq(2)
+    end
+  end
+
   describe "user isolation" do
     let(:other_card) { create(:card, es: "el gato", de: "die Katze", tag_names: "fremd") }
 
@@ -164,6 +220,30 @@ RSpec.describe "MCP" do
       delete = mcp_request("tools/call", { name: "delete_card", arguments: { id: other_card.id } })["result"]
       expect([ update, delete ]).to all(include("isError" => true))
       expect(other_card.reload.es).to eq("el gato")
+    end
+
+    it "never shows, changes or fills another user's lessons" do
+      foreign = create(:lesson, user: other_card.user, title: "Fremd")
+      foreign.add_cards([ other_card ])
+      mine = create(:card, user:)
+
+      expect(call_tool("list_lessons")["lessons"]).to eq([])
+      results = [
+        mcp_request("tools/call", { name: "update_lesson", arguments: { id: foreign.id, title: "Meins" } }),
+        mcp_request("tools/call", { name: "delete_lesson", arguments: { id: foreign.id } }),
+        mcp_request("tools/call", { name: "add_to_lesson", arguments: { lesson_id: foreign.id, card_ids: [ mine.id ] } }),
+        mcp_request("tools/call", { name: "remove_from_lesson", arguments: { lesson_id: foreign.id, card_ids: [ other_card.id ] } }),
+        mcp_request("tools/call", { name: "add_cards", arguments: { lesson: foreign.id, cards: [ { es: "la casa", de: "das Haus" } ] } }),
+        mcp_request("tools/call", { name: "search_cards", arguments: { lesson: foreign.id } })
+      ].map { it["result"] }
+      expect(results).to all(include("isError" => true))
+      expect(foreign.reload.cards).to eq([ other_card ])
+      expect(foreign.title).to eq("Fremd")
+
+      own = call_tool("add_cards", lesson: "Fremd", cards: [ { es: "la casa", de: "das Haus" } ])
+      expect(own["lesson"]["id"]).not_to eq(foreign.id)
+      from_tag = mcp_request("tools/call", { name: "create_lesson", arguments: { from_tag: "fremd" } })["result"]
+      expect(from_tag["content"].first["text"]).to eq("Unbekannter Tag.")
     end
 
     it "checks duplicates and creates cards within the token owner's cards only" do

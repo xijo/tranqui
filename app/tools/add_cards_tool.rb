@@ -19,18 +19,13 @@ class AddCardsTool < ApplicationTool
           },
           required: %w[es de]
         }
-      }
+      },
+      lesson: LESSON_SCHEMA
     },
     required: %w[cards]
   )
 
-  def self.call(cards:, server_context:)
-    result = ImportCards.call(user: server_context[:user], entries: cards.map { it.slice(:es, :de, :hint, :notes, :tags, :directions) })
-    data = {
-      created: result.created.map { it.slice(:id, :kind, :es, :de).merge(tags: it.tag_names) },
-      skipped_duplicates: result.skipped
-    }
-    data[:invalid] = result.invalid if result.invalid.any?
-    json(data)
+  def self.call(cards:, server_context:, lesson: nil)
+    import(server_context[:user], cards.map { it.slice(:es, :de, :hint, :notes, :tags, :directions) }, lesson:)
   end
 end

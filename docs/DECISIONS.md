@@ -146,3 +146,10 @@ Suspended cards don't count. The practice buttons keep counting review items, li
 Progress bars are inline SVG, because the CSP allows no inline `style` attributes.
 On phones the nav shows only icons, except for the active entry, so five entries fit into 390 px.
 Skipped duplicates in an import still join the target lesson, so a chapter is complete even when a word is already known.
+
+## 14. Lessons in MCP
+
+Tools take a lesson by id; `add_cards`, `add_conjugations` and `search_cards` also take an exact title, because Claude
+usually knows the chapter name rather than the id. Only the add tools create a missing title, so a typo in a search
+gives an error instead of an empty lesson. Lookups go through the token owner's lessons, so another user's lesson id
+answers "nicht gefunden", like a card id does.
