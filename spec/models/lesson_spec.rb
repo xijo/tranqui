@@ -8,7 +8,7 @@ RSpec.describe Lesson do
     expect(first.title).to eq("Kapitel 1")
     expect(build(:lesson, user:, title: "Kapitel 1")).not_to be_valid
     expect(build(:lesson, title: "Kapitel 1")).to be_valid
-    expect(create(:lesson, user:).position).to eq(first.position + 1)
+    expect(create(:lesson, user:, title: "Kapitel 2").position).to eq(first.position + 1)
   end
 
   it "adds only the user's own cards, each once" do
