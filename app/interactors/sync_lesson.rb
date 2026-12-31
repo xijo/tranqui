@@ -3,6 +3,7 @@
 #   has the same card: then that card joins the lesson and stays the subscriber's own.
 # - A copy that wasn't edited locally takes over es, de, hint, notes and the directions. Progress stays.
 # - A card that left the source lesson leaves the local lesson. The card and its progress stay.
+# - A card the subscriber took out of the lesson (LessonExclusion) stays out.
 # Does nothing when the source was deleted or isn't shared anymore. Reads another user's cards, but only those of a
 # lesson the subscriber follows and that is still shared.
 #
@@ -17,12 +18,13 @@ class SyncLesson
     Lesson.transaction do
       sources = @lesson.source_lesson.cards.includes(:review_items).order("lesson_cards.id").to_a
       memberships = @lesson.lesson_cards.where.not(source_card_id: nil).index_by(&:source_card_id)
+      excluded = @lesson.exclusions.pluck(:source_card_id).to_set
       copies = @lesson.user.cards.includes(:review_items).where(source_card_id: sources.map(&:id)).index_by(&:source_card_id)
 
       sources.each do |source|
         card = copies[source.id]
         update_copy(card, source) if card && card.edited_locally_at.nil?
-        next if memberships.key?(source.id)
+        next if memberships.key?(source.id) || excluded.include?(source.id)
 
         card ||= duplicate_of(source) || copy(source)
         @lesson.lesson_cards.find_or_initialize_by(card:).update!(source_card_id: source.id)

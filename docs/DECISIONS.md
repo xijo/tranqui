@@ -180,8 +180,12 @@ does the change). A card the subscriber already had joins the lesson as it is, b
 
 `lesson_cards.source_card_id` says which source card a membership mirrors, so the sync removes only memberships it made and
 leaves cards the subscriber added. It has no foreign key on purpose: a deleted source card leaves its id behind, and the next
-sync removes the membership. The flip side: a synced card the subscriber takes out of the lesson comes back with the next
-sync. Pausing the card is the way to skip it. Titles and descriptions are copied once, so renaming a subscription sticks.
+sync removes the membership. Titles and descriptions are copied once, so renaming a subscription sticks.
+
+When the subscriber takes a synced card out of the lesson, or deletes the card, a tombstone (`lesson_exclusions`: lesson,
+source card) keeps the sync from bringing it back. All removals go through `LessonCard.remove!` (`Lesson#remove_cards`,
+`Card#lesson_ids=`, destroying a card), because join rows are deleted without callbacks. Adding a copy to the lesson again
+clears its tombstone, and "Wieder aufnehmen" on the lesson page clears all of them.
 
 Sync runs hourly (`SyncLessonsJob`) and when the subscriber opens the lesson more than 10 minutes after the last sync.
 Subscribed lessons can't be shared on, so a shared lesson is always its author's own.

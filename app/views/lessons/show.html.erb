@@ -11,6 +11,12 @@
 
     <% if @lesson.following? %>
       <p class="text-sm text-base-content/60">Abonniert. Neue und geänderte Karten der Quelle kommen automatisch dazu, Karten, die du selbst bearbeitest, bleiben, wie sie sind.</p>
+      <% if (excluded = @lesson.exclusions.count).positive? %>
+        <div class="flex flex-wrap items-center justify-between gap-2 text-sm text-base-content/60">
+          <span><%= excluded == 1 ? "1 Karte der Quelle hast du herausgenommen." : "#{excluded} Karten der Quelle hast du herausgenommen." %></span>
+          <%= button_to "Wieder aufnehmen", lesson_exclusions_path(@lesson), method: :delete, class: "btn btn-xs" %>
+        </div>
+      <% end %>
     <% elsif @lesson.subscribed? %>
       <p class="text-sm text-base-content/60">Abonniert, wird nicht mehr aktualisiert. Die Karten bleiben bei dir.</p>
     <% end %>

@@ -81,6 +81,27 @@ RSpec.describe SyncLesson do
     expect(lesson.cards.count).to eq(2)
   end
 
+  it "doesn't bring back cards the subscriber took out, whether removed or deleted" do
+    copy_of(perro).update!(lesson_ids: [])
+    copy_of(gato).destroy!
+    sync
+    expect(lesson.reload.cards).to be_empty
+    expect(lesson.exclusions.pluck(:source_card_id)).to contain_exactly(perro.id, gato.id)
+
+    lesson.add_cards([ copy_of(perro) ])
+    sync
+    expect(lesson.reload.cards).to contain_exactly(copy_of(perro))
+    expect(lesson.lesson_cards.sole.source_card_id).to eq(perro.id)
+    expect(lesson.exclusions.pluck(:source_card_id)).to eq([ gato.id ])
+  end
+
+  it "takes cards out without a tombstone when they weren't synced" do
+    own = create(:card, user: subscriber, es: "el pájaro")
+    lesson.add_cards([ own ])
+    expect(lesson.remove_cards([ own, copy_of(perro) ])).to eq(2)
+    expect(lesson.exclusions.pluck(:source_card_id)).to eq([ perro.id ])
+  end
+
   it "is due again ten minutes after the last sync" do
     expect(lesson).not_to be_sync_due
     expect(lesson.sync_due?(11.minutes.from_now)).to be(true)

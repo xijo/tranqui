@@ -66,6 +66,21 @@ RSpec.describe "Shared lessons" do
     expect(body.text).to include("wird nicht mehr aktualisiert")
   end
 
+  it "takes removed cards back in" do
+    lesson.share!
+    copy = SubscribeToLesson.call(user: subscriber, share_token: lesson.share_token).lesson
+    card = copy.cards.sole
+    sign_in_as subscriber
+
+    patch card_path(card), params: { card: { lesson_ids: [ "" ] } }, headers: { "Accept" => "text/vnd.turbo-stream.html" }
+    get lesson_path(copy)
+    expect(body.text).to include("1 Karte der Quelle hast du herausgenommen.")
+
+    delete lesson_exclusions_path(copy)
+    expect(copy.reload.cards).to eq([ card ])
+    expect(copy.exclusions).to be_empty
+  end
+
   it "doesn't let the author subscribe to their own lesson" do
     lesson.share!
     sign_in_as author

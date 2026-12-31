@@ -10,6 +10,7 @@ class Lesson < ApplicationRecord
   belongs_to :source_lesson, class_name: "Lesson", optional: true
   has_many :lesson_cards, dependent: :delete_all
   has_many :cards, through: :lesson_cards
+  has_many :exclusions, class_name: "LessonExclusion", dependent: :delete_all
 
   normalizes :title, with: ->(title) { title.strip }
   normalizes :description, with: ->(description) { description.strip.presence }
@@ -34,10 +35,19 @@ class Lesson < ApplicationRecord
     last_reviewed_at.sort_by { -it.last.to_f }.lazy.map { lessons[it.first] }.find { it.status.unfinished? }
   end
 
-  # Adds cards of the same user and skips those already in the lesson.
+  # Adds cards of the same user and skips those already in the lesson. A copy taken out of a subscribed lesson before
+  # follows the source again.
   def add_cards(cards)
     ids = user.cards.where(id: cards).pluck(:id)
-    LessonCard.insert_all(ids.map { { lesson_id: id, card_id: it } }, unique_by: %i[lesson_id card_id]) if ids.any?
+    return if ids.empty?
+
+    LessonCard.insert_all(ids.map { { lesson_id: id, card_id: it } }, unique_by: %i[lesson_id card_id])
+    exclusions.where(source_card_id: user.cards.where(id: ids).select(:source_card_id)).delete_all
+  end
+
+  # Takes cards out of the lesson; the cards stay. Returns the number removed.
+  def remove_cards(cards)
+    lesson_cards.where(card_id: cards).remove!
   end
 
   def review_items

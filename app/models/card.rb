@@ -23,6 +23,7 @@ class Card < ApplicationRecord
   before_save :assign_tags, if: -> { @tag_names }
   before_update :mark_edited_locally, if: -> { source_card_id && !syncing }
   after_save :sync_review_items
+  before_destroy -> { lesson_cards.remove! }, prepend: true
 
   scope :active, -> { where(suspended: false) }
   scope :tagged_with_all, ->(names) {
@@ -100,9 +101,17 @@ class Card < ApplicationRecord
     display_es.split(";").map(&:strip).compact_blank.join(", ")
   end
 
-  # Only the user's own lessons, so a form or an MCP call cannot add a card to someone else's lesson.
+  # Only the user's own lessons, so a form or an MCP call cannot add a card to someone else's lesson. Goes through
+  # Lesson#add_cards and #remove_cards, so subscribed lessons remember what was taken out.
   def lesson_ids=(ids)
-    super(user.lessons.where(id: Array(ids).compact_blank).pluck(:id))
+    wanted = user.lessons.where(id: Array(ids).compact_blank).pluck(:id)
+    return super(wanted) if new_record?
+
+    current = lesson_cards.pluck(:lesson_id)
+    lesson_cards.where(lesson_id: current - wanted).remove!
+    user.lessons.where(id: wanted - current).each { it.add_cards([ self ]) }
+    lesson_cards.reset
+    lessons.reset
   end
 
   def tag_names

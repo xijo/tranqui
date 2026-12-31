@@ -65,6 +65,7 @@ api_tokens         user_id, name, token_digest, last_used_at, created_at
 lessons            user_id, title (unique pro user), description, position, timestamps,
                    share_token (unique), shared_at, source_lesson_id, synced_at   – Teilen und Abo
 lesson_cards       lesson_id, card_id, source_card_id, unique [lesson_id, card_id] – eine Karte kann in mehreren Lektionen sein
+lesson_exclusions  lesson_id, source_card_id, created_at, unique [lesson_id, source_card_id] – im Abo herausgenommen
 cards              user_id, kind (vocab|cloze|conjugation), es, de, hint, notes, suspended (bool), timestamps,
                    source_card_id, edited_locally_at   – Kopie aus einer abonnierten Lektion
 tags               user_id, name (normalisiert: lowercase, Leerzeichen → "-"), unique [user_id, name]
@@ -142,7 +143,8 @@ Regeln, die aus dem Prototyp übernommen werden:
 - Abos folgen der Quelle, stündlich und beim Öffnen der Lektion (wenn der letzte Abgleich über 10 Minuten her ist): neue
   Karten kommen dazu, Änderungen an es, de, Hinweis, Notiz und Richtungen werden übernommen, solange man die Kopie nicht
   selbst geändert hat. Karten, die aus der Quelle fliegen, verlassen die Lektion, bleiben aber mit Lernstand erhalten.
-  Eigene Karten in einer abonnierten Lektion bleiben.
+  Eigene Karten in einer abonnierten Lektion bleiben. Nimmt man eine Karte aus dem Abo heraus oder löscht sie, kommt sie
+  nicht wieder. Die Lektionsseite zeigt dann „N Karten der Quelle hast du herausgenommen“ mit „Wieder aufnehmen“.
 - Wird die Quelle nicht mehr geteilt oder gelöscht, bleibt das Abo mit allen Karten und zeigt „wird nicht mehr aktualisiert“.
 
 ### Fortschritt

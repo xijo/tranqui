@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_31_193340) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_31_200002) do
   create_table "api_tokens", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "name", null: false
@@ -66,6 +66,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_193340) do
     t.integer "source_card_id"
     t.index ["card_id"], name: "index_lesson_cards_on_card_id"
     t.index ["lesson_id", "card_id"], name: "index_lesson_cards_on_lesson_id_and_card_id", unique: true
+  end
+
+  create_table "lesson_exclusions", force: :cascade do |t|
+    t.integer "lesson_id", null: false
+    t.integer "source_card_id", null: false
+    t.datetime "created_at", null: false
+    t.index ["lesson_id", "source_card_id"], name: "index_lesson_exclusions_on_lesson_id_and_source_card_id", unique: true
   end
 
   create_table "lessons", force: :cascade do |t|
@@ -189,6 +196,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_193340) do
   add_foreign_key "invitations", "users", column: "used_by_id"
   add_foreign_key "lesson_cards", "cards", on_delete: :cascade
   add_foreign_key "lesson_cards", "lessons", on_delete: :cascade
+  add_foreign_key "lesson_exclusions", "lessons", on_delete: :cascade
   add_foreign_key "lessons", "lessons", column: "source_lesson_id", on_delete: :nullify
   add_foreign_key "lessons", "users", on_delete: :cascade
   add_foreign_key "push_subscriptions", "users"
