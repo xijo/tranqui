@@ -4,6 +4,7 @@ class Card < ApplicationRecord
   LEECH_LAPSES = 4
 
   belongs_to :user
+  belongs_to :source_card, class_name: "Card", optional: true
   has_many :card_tags, dependent: :delete_all
   has_many :tags, through: :card_tags
   has_many :lesson_cards, dependent: :delete_all
@@ -20,6 +21,7 @@ class Card < ApplicationRecord
   validate -> { errors.add(:directions, "braucht mindestens eine Richtung") if directions.empty? }, if: :vocab?
   validate -> { conjugation.error&.then { errors.add(:es, it) } }, if: :conjugation?
   before_save :assign_tags, if: -> { @tag_names }
+  before_update :mark_edited_locally, if: -> { source_card_id && !syncing }
   after_save :sync_review_items
 
   scope :active, -> { where(suspended: false) }
@@ -33,6 +35,9 @@ class Card < ApplicationRecord
     pattern = "%#{sanitize_sql_like(query.strip)}%"
     where("cards.es LIKE :pattern ESCAPE '\\' OR cards.de LIKE :pattern ESCAPE '\\' OR cards.notes LIKE :pattern ESCAPE '\\'", pattern:)
   }
+
+  # Set by SyncLesson, so that taking over the source's content doesn't count as a local edit.
+  attr_accessor :syncing
 
   def self.detect_kind(es)
     if es.to_s.match?(CLOZE_PATTERN) then "cloze"
@@ -114,6 +119,12 @@ class Card < ApplicationRecord
     def assign_tags
       self.tags = @tag_names.map { user.tags.find_or_create_by!(name: it) }
       @tag_names = nil
+    end
+
+    # A copy from a subscribed lesson that the user changed keeps their version: SyncLesson no longer updates it.
+    def mark_edited_locally
+      directions_changed = vocab? && @directions && @directions.sort != (review_items.map(&:direction) & VOCAB_DIRECTIONS).sort
+      self.edited_locally_at = Time.current if directions_changed || %w[es de hint notes].any? { will_save_change_to_attribute?(it) }
     end
 
     def sync_review_items

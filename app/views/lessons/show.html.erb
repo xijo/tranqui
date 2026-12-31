@@ -9,6 +9,12 @@
       <%= link_to edit_lesson_path(@lesson), class: "btn btn-ghost btn-sm", aria: { label: "Lektion bearbeiten" } do %><%= icon :edit, size: 5 %><% end %>
     </div>
 
+    <% if @lesson.following? %>
+      <p class="text-sm text-base-content/60">Abonniert. Neue und geänderte Karten der Quelle kommen automatisch dazu, Karten, die du selbst bearbeitest, bleiben, wie sie sind.</p>
+    <% elsif @lesson.subscribed? %>
+      <p class="text-sm text-base-content/60">Abonniert, wird nicht mehr aktualisiert. Die Karten bleiben bei dir.</p>
+    <% end %>
+
     <%= render "lessons/status", status: @lesson.status %>
 
     <% if @stats.due.positive? %>
@@ -26,6 +32,25 @@
     </div>
   </div>
 </section>
+
+<% unless @lesson.subscribed? %>
+  <section id="teilen" class="mb-4 card border border-base-300 bg-base-100">
+    <div class="card-body gap-3 px-4">
+      <h2 class="card-title">Teilen</h2>
+      <% if @lesson.shared? %>
+        <%= render "shared/copy_field", label: "Link zur Lektion", value: shared_lesson_url(@lesson.share_token) %>
+        <p class="text-sm text-base-content/60">
+          Wer den Link hat, sieht Titel, Beschreibung und Karten mit Hinweisen und Notizen und kann die Lektion abonnieren.
+          Abos bekommen neue und geänderte Karten automatisch. Tags und dein Lernstand bleiben bei dir.
+        </p>
+        <%= button_to "Nicht mehr teilen", lesson_share_path(@lesson), method: :delete, class: "btn btn-sm self-start" %>
+      <% else %>
+        <p class="text-sm text-base-content/60">Mit einem Link können andere die Lektion ansehen und abonnieren. Hinweise und Notizen der Karten werden mitgeteilt.</p>
+        <%= button_to "Teilen", lesson_share_path(@lesson), class: "btn btn-sm self-start" %>
+      <% end %>
+    </div>
+  </section>
+<% end %>
 
 <section class="card border border-base-300 bg-base-100">
   <div class="card-body gap-1 px-4">

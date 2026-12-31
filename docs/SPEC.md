@@ -62,9 +62,11 @@ sessions           user_id, ip_address, user_agent           (Generator)
 api_tokens         user_id, name, token_digest, last_used_at, created_at
                    – Token wird nur einmal im Klartext angezeigt, gespeichert wird ein SHA256-Digest
 
-lessons            user_id, title (unique pro user), description, position, timestamps
-lesson_cards       lesson_id, card_id, unique [lesson_id, card_id]          – eine Karte kann in mehreren Lektionen sein
-cards              user_id, kind (vocab|cloze|conjugation), es, de, hint, notes, suspended (bool), timestamps
+lessons            user_id, title (unique pro user), description, position, timestamps,
+                   share_token (unique), shared_at, source_lesson_id, synced_at   – Teilen und Abo
+lesson_cards       lesson_id, card_id, source_card_id, unique [lesson_id, card_id] – eine Karte kann in mehreren Lektionen sein
+cards              user_id, kind (vocab|cloze|conjugation), es, de, hint, notes, suspended (bool), timestamps,
+                   source_card_id, edited_locally_at   – Kopie aus einer abonnierten Lektion
 tags               user_id, name (normalisiert: lowercase, Leerzeichen → "-"), unique [user_id, name]
 card_tags          card_id, tag_id
 review_items       card_id, direction (es_de|de_es|cloze|conjugation), due, stability, difficulty, elapsed_days,
@@ -129,6 +131,19 @@ Regeln, die aus dem Prototyp übernommen werden:
 - Frei üben, Kartenliste und Schnell-Import bekommen eine Lektion zur Auswahl, das Bearbeiten-Modal Checkboxen.
   Beim Import werden übersprungene Duplikate trotzdem der Lektion zugeordnet.
 - JSON-Export und -Import tragen pro Karte `lessons` (Titel).
+
+### Teilen & Abonnieren
+- Auf der Lektionsseite „Teilen“: erzeugt einen Link `/l/:token` zum Kopieren. „Nicht mehr teilen“ macht den Link ungültig.
+  Ein Hinweis sagt, dass Hinweise und Notizen der Karten mitgeteilt werden. Abonnierte Lektionen lassen sich nicht weiterteilen.
+- Vorschau unter dem Link, auch ohne Anmeldung: Titel, Beschreibung, Zahl der Karten und die ersten 10 Karten. Kein Name
+  des Autors, keine Zahl der Abos. Ohne Anmeldung „Anmelden zum Abonnieren“, danach geht es zurück zur Vorschau.
+- „Abonnieren“ legt eine eigene Lektion an (bei gleichem Titel mit „(2)“) und kopiert die Karten ohne Tags, mit eigenem
+  Lernstand. Hat man eine Karte schon (Duplikat), kommt die eigene in die Lektion und bleibt unverändert.
+- Abos folgen der Quelle, stündlich und beim Öffnen der Lektion (wenn der letzte Abgleich über 10 Minuten her ist): neue
+  Karten kommen dazu, Änderungen an es, de, Hinweis, Notiz und Richtungen werden übernommen, solange man die Kopie nicht
+  selbst geändert hat. Karten, die aus der Quelle fliegen, verlassen die Lektion, bleiben aber mit Lernstand erhalten.
+  Eigene Karten in einer abonnierten Lektion bleiben.
+- Wird die Quelle nicht mehr geteilt oder gelöscht, bleibt das Abo mit allen Karten und zeigt „wird nicht mehr aktualisiert“.
 
 ### Fortschritt
 - Seite „Fortschritt“, verlinkt unter den Kacheln der Startseite (kein eigener Tab).

@@ -19,6 +19,7 @@
             <div>
               <div class="font-semibold break-words"><%= lesson.title %></div>
               <% if lesson.description %><div class="text-sm break-words text-base-content/70"><%= lesson.description %></div><% end %>
+              <% if lesson.subscribed? %><div class="text-xs text-base-content/60">abonniert</div><% elsif lesson.shared? %><div class="text-xs text-base-content/60">geteilt</div><% end %>
             </div>
             <%= render "lessons/status", status: lesson.status %>
             <% if (practiced = @last_reviewed_at[lesson.id]) %>

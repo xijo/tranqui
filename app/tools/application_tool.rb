@@ -63,7 +63,7 @@ class ApplicationTool < MCP::Tool
         status = lesson.status
         lesson.slice(:id, :title, :description).merge(cards: lesson.lesson_cards.size,
           status: { new: status.new, learning: status.learning, secure: status.secure },
-          last_reviewed_at: last_reviewed_at&.iso8601)
+          last_reviewed_at: last_reviewed_at&.iso8601, shared: lesson.shared?, subscribed: lesson.subscribed?)
       end
 
       def item_json(item)

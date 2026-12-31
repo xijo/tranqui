@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_31_182208) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_31_193340) do
   create_table "api_tokens", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "name", null: false
@@ -39,6 +39,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_182208) do
     t.boolean "suspended", default: false, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "source_card_id"
+    t.datetime "edited_locally_at"
+    t.index ["source_card_id"], name: "index_cards_on_source_card_id"
     t.index ["user_id"], name: "index_cards_on_user_id"
   end
 
@@ -60,6 +63,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_182208) do
     t.integer "lesson_id", null: false
     t.integer "card_id", null: false
     t.datetime "created_at", null: false
+    t.integer "source_card_id"
     t.index ["card_id"], name: "index_lesson_cards_on_card_id"
     t.index ["lesson_id", "card_id"], name: "index_lesson_cards_on_lesson_id_and_card_id", unique: true
   end
@@ -71,6 +75,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_182208) do
     t.integer "position", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "share_token"
+    t.datetime "shared_at"
+    t.integer "source_lesson_id"
+    t.datetime "synced_at"
+    t.index ["share_token"], name: "index_lessons_on_share_token", unique: true
+    t.index ["source_lesson_id"], name: "index_lessons_on_source_lesson_id"
+    t.index ["user_id", "source_lesson_id"], name: "index_lessons_on_user_id_and_source_lesson_id", unique: true
     t.index ["user_id", "title"], name: "index_lessons_on_user_id_and_title", unique: true
     t.index ["user_id"], name: "index_lessons_on_user_id"
   end
@@ -172,11 +183,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_182208) do
   add_foreign_key "api_tokens", "users", on_delete: :cascade
   add_foreign_key "card_tags", "cards", on_delete: :cascade
   add_foreign_key "card_tags", "tags", on_delete: :cascade
+  add_foreign_key "cards", "cards", column: "source_card_id", on_delete: :nullify
   add_foreign_key "cards", "users", on_delete: :cascade
   add_foreign_key "invitations", "users", column: "created_by_id"
   add_foreign_key "invitations", "users", column: "used_by_id"
   add_foreign_key "lesson_cards", "cards", on_delete: :cascade
   add_foreign_key "lesson_cards", "lessons", on_delete: :cascade
+  add_foreign_key "lessons", "lessons", column: "source_lesson_id", on_delete: :nullify
   add_foreign_key "lessons", "users", on_delete: :cascade
   add_foreign_key "push_subscriptions", "users"
   add_foreign_key "review_items", "cards", on_delete: :cascade

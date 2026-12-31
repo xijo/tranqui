@@ -15,6 +15,11 @@
             </ul>
           </div>
         <% end %>
+        <% if @card.source_card_id %>
+          <p class="text-sm text-base-content/60">
+            <%= @card.edited_locally_at ? "Von dir geändert, Änderungen aus der abonnierten Lektion kommen nicht mehr an." : "Aus einer abonnierten Lektion. Wenn du die Karte änderst, bleibt deine Fassung und Änderungen der Quelle kommen nicht mehr an." %>
+          </p>
+        <% end %>
         <%= form.label :es, class: "fieldset-legend" do %>
           Spanisch <% if @card.cloze? %><span class="font-normal text-base-content/60">– Lücken in {{…}}, Alternativen mit |</span><% end %>
           <% if @card.conjugation? %><span class="font-normal text-base-content/60">– Verb (Zeit): 6 Formen mit Komma, - lässt eine Person aus</span><% end %>

@@ -165,3 +165,23 @@ newly secure, and the page says since when this is recorded while that is inside
 The chart counts directions, not cards, because a card's status depends on all its directions at the same moment, which
 the logs don't capture. Weeks start on Monday in the user's time zone. The lesson rows reuse `LearningStatus`; the "secure"
 thresholds for items and logs sit side by side there.
+
+## 16. Sharing and subscribing to lessons
+
+A shared lesson has a random `share_token` (`/l/:share_token`). `SharedLessonsController` is the one place besides the admin
+pages that reads another user's data, and only through `Lesson.shared.find_by!(share_token:)`: title, description and cards
+of a lesson its author chose to share. `SyncLesson` reads the same, for a lesson the subscriber follows. The preview names
+no author and shows no subscriber count.
+
+Subscribing copies cards instead of pointing at the author's: progress, pausing and tags stay per user, and a deleted or
+unshared source leaves the subscriber with everything they had. Each copy remembers its `source_card_id`; it follows the
+source until the subscriber edits es, de, hint, notes or directions (`edited_locally_at`, set by `Card` unless `SyncLesson`
+does the change). A card the subscriber already had joins the lesson as it is, because it is their own. Copies get no tags.
+
+`lesson_cards.source_card_id` says which source card a membership mirrors, so the sync removes only memberships it made and
+leaves cards the subscriber added. It has no foreign key on purpose: a deleted source card leaves its id behind, and the next
+sync removes the membership. The flip side: a synced card the subscriber takes out of the lesson comes back with the next
+sync. Pausing the card is the way to skip it. Titles and descriptions are copied once, so renaming a subscription sticks.
+
+Sync runs hourly (`SyncLessonsJob`) and when the subscriber opens the lesson more than 10 minutes after the last sync.
+Subscribed lessons can't be shared on, so a shared lesson is always its author's own.

@@ -15,7 +15,10 @@ Rails.application.routes.draw do
   resources :cards, only: %i[ index edit update destroy ]
   resources :lessons do
     patch :move, on: :member
+    resource :share, only: %i[ create destroy ], module: :lessons
   end
+  get "l/:share_token" => "shared_lessons#show", as: :shared_lesson
+  post "l/:share_token/subscription" => "shared_lessons#subscribe", as: :shared_lesson_subscription
   resource :progress, only: :show, controller: "progress"
   resource :quick_import, only: %i[ new create ]
   resource :backup, only: %i[ show create ]

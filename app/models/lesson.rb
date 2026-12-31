@@ -1,7 +1,13 @@
 # A named collection of cards, such as a book chapter or a topic. A card can be in several lessons; its progress
 # belongs to the card. Deleting a lesson keeps its cards.
+#
+# Sharing: a shared lesson has a share_token; anyone with the link sees a preview and can subscribe. A subscription is a
+# lesson of its own (source_lesson, synced_at) whose cards are copies that SyncLesson keeps up to date.
 class Lesson < ApplicationRecord
+  SYNC_AFTER = 10.minutes
+
   belongs_to :user
+  belongs_to :source_lesson, class_name: "Lesson", optional: true
   has_many :lesson_cards, dependent: :delete_all
   has_many :cards, through: :lesson_cards
 
@@ -12,6 +18,9 @@ class Lesson < ApplicationRecord
   before_create -> { self.position = user.lessons.maximum(:position).to_i + 1 }
 
   scope :ordered, -> { order(:position, :id) }
+  scope :shared, -> { where.not(share_token: nil) }
+  scope :subscribed, -> { where.not(synced_at: nil) }
+  scope :following, -> { subscribed.where(source_lesson_id: shared.select(:id)) }
 
   # The lessons last practiced first, as { lesson_id => time }.
   def self.last_reviewed_at
@@ -41,6 +50,33 @@ class Lesson < ApplicationRecord
 
   def last_reviewed_at
     ReviewLog.where(review_item_id: review_items.select(:id)).maximum(:reviewed_at)
+  end
+
+  def shared?
+    share_token.present?
+  end
+
+  # Subscribed lessons can't be shared on, so every shared lesson is its author's own.
+  def share!
+    update!(share_token: SecureRandom.urlsafe_base64(16), shared_at: Time.current) unless shared? || subscribed?
+  end
+
+  def unshare!
+    update!(share_token: nil, shared_at: nil)
+  end
+
+  # Subscribed, also when the source is gone (the foreign key nullifies source_lesson_id).
+  def subscribed?
+    synced_at.present?
+  end
+
+  # Subscribed and the source is still shared, so syncing brings changes.
+  def following?
+    subscribed? && source_lesson&.shared? || false
+  end
+
+  def sync_due?(now = Time.current)
+    following? && synced_at < now - SYNC_AFTER
   end
 
   # Swaps places with the neighbouring lesson and renumbers the list. direction: "up" or "down".

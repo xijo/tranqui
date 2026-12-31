@@ -1,0 +1,41 @@
+<% content_for :title, "#{@lesson.title} · Tranqui" %>
+<section class="card border border-base-300 bg-base-100">
+  <div class="card-body gap-4 px-4">
+    <div>
+      <p class="text-sm text-base-content/60">Geteilte Lektion</p>
+      <h1 class="card-title text-2xl break-words"><%= @lesson.title %></h1>
+      <% if @lesson.description %><p class="break-words text-base-content/70"><%= @lesson.description %></p><% end %>
+    </div>
+
+    <div>
+      <h2 class="font-semibold"><%= @count == 1 ? "1 Karte" : "#{@count} Karten" %></h2>
+      <ul class="divide-y divide-base-300">
+        <% @cards.each do |card| %>
+          <li class="flex flex-col py-2">
+            <span lang="es" class="break-words"><%= card.display_es %></span>
+            <span lang="de" class="text-sm break-words text-base-content/70"><%= card.de %></span>
+          </li>
+        <% end %>
+      </ul>
+      <% if @count > @cards.size %><p class="text-sm text-base-content/60">… und <%= @count - @cards.size %> weitere</p><% end %>
+    </div>
+
+    <% if !authenticated? %>
+      <%= link_to "Anmelden zum Abonnieren", new_session_path, class: "btn btn-primary btn-block" %>
+    <% elsif !Current.user.approved? %>
+      <p class="text-center text-base-content/70">Sobald dein Konto freigeschaltet ist, kannst du die Lektion abonnieren.</p>
+    <% elsif @own %>
+      <p class="text-center text-base-content/70">Das ist deine eigene Lektion.</p>
+      <%= link_to "Zur Lektion", @lesson, class: "btn btn-block" %>
+    <% elsif @subscription %>
+      <p class="text-center text-base-content/70">Du hast die Lektion schon abonniert.</p>
+      <%= link_to "Zur Lektion", @subscription, class: "btn btn-block" %>
+    <% else %>
+      <%= button_to "Abonnieren", shared_lesson_subscription_path(@lesson.share_token), class: "btn btn-primary btn-block", form: { class: "w-full" } %>
+      <p class="text-sm text-base-content/60">
+        Die Karten werden zu deinen kopiert, mit eigenem Lernstand. Neue und geänderte Karten kommen automatisch nach.
+        Karten, die du selbst bearbeitest, bleiben, wie du sie gemacht hast.
+      </p>
+    <% end %>
+  </div>
+</section>

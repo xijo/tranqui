@@ -8,6 +8,7 @@ class LessonsController < ApplicationController
   end
 
   def show
+    SyncLesson.call(lesson: @lesson) if @lesson.sync_due?
     @stats = PracticeStats.new(Current.user, lesson: @lesson)
     @cards = @lesson.cards.includes(:tags).order("lesson_cards.id")
   end
