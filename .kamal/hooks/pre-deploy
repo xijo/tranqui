@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Backs up the production database on every host before a deploy, so a bad migration can be undone
+# (see docs/DECISIONS.md #17). Stops the deploy when a backup fails. Skips a host without a database (first deploy).
+# The nightly cron job removes these backups after 14 days too, they share the production-* name.
+set -euo pipefail
+
+db="${BACKUP_DB:-/var/lib/docker/volumes/tranqui_storage/_data/production.sqlite3}"
+dir="${BACKUP_DIR:-/var/backups/tranqui}"
+file="$dir/production-predeploy-$(date -u +%Y-%m-%dT%H%M%SZ).sqlite3"
+
+for host in ${KAMAL_HOSTS//,/ }; do
+  echo "Backing up the database on $host to $file"
+  ssh -o BatchMode=yes "root@$host" bash -s -- "$db" "$dir" "$file" <<'REMOTE'
+set -euo pipefail
+db="$1" dir="$2" file="$3"
+if [ ! -f "$db" ]; then
+  echo "No database yet, nothing to back up."
+  exit 0
+fi
+umask 077
+mkdir -p "$dir"
+sqlite3 "$db" ".backup '$file'"
+# A single self-contained file, without -wal and -shm next to it.
+sqlite3 "$file" "PRAGMA journal_mode = DELETE" > /dev/null
+check=$(sqlite3 "$file" "PRAGMA integrity_check")
+[ "$check" = "ok" ] || { echo "Backup failed the integrity check: $check" >&2; exit 1; }
+rm -f "$file-wal" "$file-shm"
+echo "Backup done: $(du -h "$file" | cut -f1)"
+REMOTE
+done

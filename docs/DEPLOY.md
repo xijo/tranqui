@@ -52,6 +52,18 @@ A cron job on the server with `sqlite3 .backup` copies the database consistently
 This needs `sqlite3` on the host (`apt install sqlite3`). `umask 077` keeps the backups readable by root only. Copy `/var/backups/tranqui` off the server, for example with restic or rsync.
 Litestream is an option for continuous replication to S3-compatible storage.
 
+### Before every deploy
+
+`.kamal/hooks/pre-deploy` runs before `bin/kamal deploy` and backs up the database on the server to
+`/var/backups/tranqui/production-predeploy-<UTC time>.sqlite3`, so there is always a copy from right before the migrations.
+It connects with `ssh root@<server>` and needs `sqlite3` on the host, like the cron job. If the backup fails, the deploy stops.
+The cron job's cleanup removes these after 14 days as well.
+
+To go back after a bad deploy: `bin/kamal app stop`, then on the server copy the backup over
+`/var/lib/docker/volumes/tranqui_storage/_data/production.sqlite3` (remove `production.sqlite3-wal` and `-shm` next to it),
+deploy the previous version and start the app. If only some tables were damaged, merge them back instead, as in
+`docs/DECISIONS.md` #17, so nothing written since the deploy is lost.
+
 Each user can also export their cards as JSON under Einstellungen → Daten sichern.
 
 ### Restore
