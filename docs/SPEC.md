@@ -63,7 +63,7 @@ api_tokens         user_id, name, token_digest, last_used_at, created_at
                    – Token wird nur einmal im Klartext angezeigt, gespeichert wird ein SHA256-Digest
 
 lessons            user_id, title (unique pro user), description, position, timestamps,
-                   share_token (unique), shared_at, source_lesson_id, synced_at   – Teilen und Abo
+                   share_token (unique), shared_at, listed_at, source_lesson_id, synced_at   – Teilen und Abo
 lesson_cards       lesson_id, card_id, source_card_id, unique [lesson_id, card_id] – eine Karte kann in mehreren Lektionen sein
 lesson_exclusions  lesson_id, source_card_id, created_at, unique [lesson_id, source_card_id] – im Abo herausgenommen
 cards              user_id, kind (vocab|cloze|conjugation), es, de, hint, notes, suspended (bool), timestamps,
@@ -136,6 +136,10 @@ Regeln, die aus dem Prototyp übernommen werden:
 ### Teilen & Abonnieren
 - Auf der Lektionsseite „Teilen“: erzeugt einen Link `/l/:token` zum Kopieren. „Nicht mehr teilen“ macht den Link ungültig.
   Ein Hinweis sagt, dass Hinweise und Notizen der Karten mitgeteilt werden. Abonnierte Lektionen lassen sich nicht weiterteilen.
+- Eine geteilte Lektion lässt sich zusätzlich „In der Liste zeigen“ (Opt-in, auch wieder herausnehmen): Angemeldete
+  Nutzer finden sie dann unter „Geteilte Lektionen“ (`/l`, verlinkt im Tab Lektionen), neueste zuerst, mit Titel,
+  Beschreibung und Zahl der Karten, ohne Autor und ohne Abo-Zahlen. Eigene und schon abonnierte sind markiert bzw.
+  ausgeblendet. „Nicht mehr teilen“ nimmt sie auch aus der Liste. Der Link funktioniert unabhängig davon.
 - Vorschau unter dem Link, auch ohne Anmeldung: Titel, Beschreibung, Zahl der Karten und die ersten 10 Karten. Kein Name
   des Autors, keine Zahl der Abos. Ohne Anmeldung „Anmelden zum Abonnieren“, danach geht es zurück zur Vorschau.
 - „Abonnieren“ legt eine eigene Lektion an (bei gleichem Titel mit „(2)“) und kopiert die Karten ohne Tags, mit eigenem

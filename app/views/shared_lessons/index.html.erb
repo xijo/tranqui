@@ -1,0 +1,30 @@
+<% content_for :title, "Geteilte Lektionen · Tranqui" %>
+<% content_for :nav, "lessons" %>
+<section class="card border border-base-300 bg-base-100">
+  <div class="card-body gap-4 px-4">
+    <div class="flex items-center justify-between gap-2">
+      <h1 class="card-title text-2xl">Geteilte Lektionen</h1>
+      <%= link_to "Meine Lektionen", lessons_path, class: "btn btn-ghost btn-sm" %>
+    </div>
+
+    <% if @lessons.empty? %>
+      <p class="py-4 text-center text-base-content/70">
+        Noch hat niemand eine Lektion in die Liste gestellt. Geteilte Links funktionieren trotzdem.
+      </p>
+    <% end %>
+
+    <ul class="flex flex-col gap-3">
+      <% @lessons.each do |lesson| %>
+        <li id="<%= dom_id(lesson) %>">
+          <%= link_to shared_lesson_path(lesson.share_token), class: "flex flex-col gap-1 rounded-box border border-base-300 p-3 hover:bg-base-200" do %>
+            <span class="font-semibold break-words"><%= lesson.title %></span>
+            <% if lesson.description %><span class="text-sm break-words text-base-content/70"><%= lesson.description %></span><% end %>
+            <span class="text-xs text-base-content/60">
+              <%= lesson.cards_count == 1 ? "1 Karte" : "#{lesson.cards_count} Karten" %><% if @subscribed.key?(lesson.id) %> · abonniert<% end %>
+            </span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  </div>
+</section>

@@ -17,7 +17,9 @@ Rails.application.routes.draw do
     patch :move, on: :member
     resource :share, only: %i[ create destroy ], module: :lessons
     resource :exclusions, only: :destroy, module: :lessons
+    resource :listing, only: %i[ create destroy ], module: :lessons
   end
+  get "l" => "shared_lessons#index", as: :shared_lessons
   get "l/:share_token" => "shared_lessons#show", as: :shared_lesson
   post "l/:share_token/subscription" => "shared_lessons#subscribe", as: :shared_lesson_subscription
   resource :progress, only: :show, controller: "progress"

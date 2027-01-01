@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_31_200002) do
+ActiveRecord::Schema[8.1].define(version: 2027_01_01_234832) do
   create_table "api_tokens", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "name", null: false
@@ -86,6 +86,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_200002) do
     t.datetime "shared_at"
     t.integer "source_lesson_id"
     t.datetime "synced_at"
+    t.datetime "listed_at"
     t.index ["share_token"], name: "index_lessons_on_share_token", unique: true
     t.index ["source_lesson_id"], name: "index_lessons_on_source_lesson_id"
     t.index ["user_id", "source_lesson_id"], name: "index_lessons_on_user_id_and_source_lesson_id", unique: true

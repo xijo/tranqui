@@ -91,6 +91,49 @@ RSpec.describe "Shared lessons" do
     expect(author.lessons.count).to eq(1)
   end
 
+  it "lists only listed lessons of other users, for signed-in users" do
+    lesson.share!
+    lesson.list!
+    create(:lesson, user: author, title: "Nur Link").share!
+    create(:lesson, user: author, title: "Privat")
+    create(:lesson, user: subscriber, title: "Meine").tap { it.share!; it.list! }
+
+    get shared_lessons_path
+    expect(response).to redirect_to(new_session_path)
+
+    sign_in_as subscriber
+    get shared_lessons_path
+    expect(body.css("li .font-semibold").map(&:text)).to eq([ "Kapitel 3" ])
+    expect(body.at_css("li a")["href"]).to eq(shared_lesson_path(lesson.share_token))
+    expect(body.at_css("li").text).to include("1 Karte")
+    expect(body.at_css("li").text).not_to include("abonniert")
+
+    SubscribeToLesson.call(user: subscriber, share_token: lesson.share_token)
+    get shared_lessons_path
+    expect(body.at_css("li").text).to include("1 Karte · abonniert")
+  end
+
+  it "puts a shared lesson into the list and takes it out, keeping the link" do
+    sign_in_as author
+    post lesson_listing_path(lesson)
+    expect(lesson.reload).not_to be_listed
+
+    lesson.share!
+    post lesson_listing_path(lesson)
+    expect(lesson.reload).to be_listed
+    get lesson_path(lesson)
+    expect(body.css("#teilen button").map(&:text)).to include("Aus der Liste nehmen")
+
+    delete lesson_listing_path(lesson)
+    expect(lesson.reload).not_to be_listed
+    expect(lesson).to be_shared
+
+    lesson.list!
+    delete lesson_share_path(lesson)
+    lesson.reload.share!
+    expect(lesson).not_to be_listed
+  end
+
   it "answers 404 for unknown tokens and other users' share buttons" do
     get shared_lesson_path("nope")
     expect(response).to have_http_status(:not_found)
@@ -99,6 +142,8 @@ RSpec.describe "Shared lessons" do
     post shared_lesson_subscription_path("nope")
     expect(response).to have_http_status(:not_found)
     post lesson_share_path(lesson)
+    expect(response).to have_http_status(:not_found)
+    post lesson_listing_path(lesson)
     expect(response).to have_http_status(:not_found)
     expect(lesson.reload).not_to be_shared
   end

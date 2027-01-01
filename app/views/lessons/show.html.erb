@@ -45,7 +45,19 @@
           Wer den Link hat, sieht Titel, Beschreibung und Karten mit Hinweisen und Notizen und kann die Lektion abonnieren.
           Abos bekommen neue und geänderte Karten automatisch. Tags und dein Lernstand bleiben bei dir.
         </p>
-        <%= button_to "Nicht mehr teilen", lesson_share_path(@lesson), method: :delete, class: "btn btn-sm self-start" %>
+        <% if @lesson.listed? %>
+          <p class="text-sm text-base-content/60">In der Liste „Geteilte Lektionen“: alle angemeldeten Nutzer finden sie auch ohne Link.</p>
+        <% else %>
+          <p class="text-sm text-base-content/60">Nur per Link. In der Liste „Geteilte Lektionen“ finden sie alle angemeldeten Nutzer auch ohne Link.</p>
+        <% end %>
+        <div class="flex flex-wrap gap-2">
+          <% if @lesson.listed? %>
+            <%= button_to "Aus der Liste nehmen", lesson_listing_path(@lesson), method: :delete, class: "btn btn-sm" %>
+          <% else %>
+            <%= button_to "In der Liste zeigen", lesson_listing_path(@lesson), class: "btn btn-sm" %>
+          <% end %>
+          <%= button_to "Nicht mehr teilen", lesson_share_path(@lesson), method: :delete, class: "btn btn-sm" %>
+        </div>
       <% else %>
         <p class="text-sm text-base-content/60">Mit einem Link können andere die Lektion ansehen und abonnieren. Hinweise und Notizen der Karten werden mitgeteilt.</p>
         <%= button_to "Teilen", lesson_share_path(@lesson), class: "btn btn-sm self-start" %>

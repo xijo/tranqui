@@ -1,7 +1,8 @@
 # A named collection of cards, such as a book chapter or a topic. A card can be in several lessons; its progress
 # belongs to the card. Deleting a lesson keeps its cards.
 #
-# Sharing: a shared lesson has a share_token; anyone with the link sees a preview and can subscribe. A subscription is a
+# Sharing: a shared lesson has a share_token; anyone with the link sees a preview and can subscribe. A shared lesson can
+# also be listed (listed_at), then signed-in users find it under "Geteilte Lektionen" without the link. A subscription is a
 # lesson of its own (source_lesson, synced_at) whose cards are copies that SyncLesson keeps up to date.
 class Lesson < ApplicationRecord
   SYNC_AFTER = 10.minutes
@@ -20,6 +21,7 @@ class Lesson < ApplicationRecord
 
   scope :ordered, -> { order(:position, :id) }
   scope :shared, -> { where.not(share_token: nil) }
+  scope :listed, -> { shared.where.not(listed_at: nil) }
   scope :subscribed, -> { where.not(synced_at: nil) }
   scope :following, -> { subscribed.where(source_lesson_id: shared.select(:id)) }
 
@@ -71,8 +73,21 @@ class Lesson < ApplicationRecord
     update!(share_token: SecureRandom.urlsafe_base64(16), shared_at: Time.current) unless shared? || subscribed?
   end
 
+  # Unsharing also takes the lesson out of the list, so sharing it again starts as link-only.
   def unshare!
-    update!(share_token: nil, shared_at: nil)
+    update!(share_token: nil, shared_at: nil, listed_at: nil)
+  end
+
+  def listed?
+    shared? && listed_at.present?
+  end
+
+  def list!
+    update!(listed_at: Time.current) if shared? && !listed?
+  end
+
+  def unlist!
+    update!(listed_at: nil)
   end
 
   # Subscribed, also when the source is gone (the foreign key nullifies source_lesson_id).

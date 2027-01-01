@@ -190,6 +190,12 @@ clears its tombstone, and "Wieder aufnehmen" on the lesson page clears all of th
 Sync runs hourly (`SyncLessonsJob`) and when the subscriber opens the lesson more than 10 minutes after the last sync.
 Subscribed lessons can't be shared on, so a shared lesson is always its author's own.
 
+Listing is a second opt-in on top of the link (`listed_at`): lessons shared before the list existed were shared for
+whoever has the link, so none of them became discoverable by itself. The list at `/l` is for signed-in users only and
+reads other users' lessons through `Lesson.listed`, the third exception to the `Current.user` rule. It shows no author
+and no subscriber counts and is sorted by when the lesson was listed, not by popularity. Unsharing clears `listed_at`,
+so sharing again starts as link-only.
+
 ## 17. Incident: a migration cascaded away progress (2026-12-31)
 
 `AddSharingToLessons` added foreign keys to the existing `cards` and `lessons` tables. SQLite can't add a foreign key in

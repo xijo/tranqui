@@ -16,7 +16,7 @@ Der Node-Prototyp, nach dem die App gebaut wurde, ist nur noch in der Git-Histor
 - Service-Layer: Abläufe über mehrere Models oder mit Seiteneffekten sind Interactors in `app/interactors/` (Gem `interactor`),
   benannt als Verb + Objekt (`ImportCards`, `RegisterUser`). Controller rufen sie mit `.call` auf und prüfen `success?`.
 - Jede Query auf fachliche Daten läuft über `Current.user` (`Current.user.cards…`), niemals `Card.find(params[:id])`.
-  Ausnahmen stehen in `docs/DECISIONS.md`: die Admin-Verwaltung und geteilte Lektionen (nur per Token, nur wenn geteilt).
+  Ausnahmen stehen in `docs/DECISIONS.md`: die Admin-Verwaltung und geteilte Lektionen (per Token, wenn geteilt, oder in der Liste, wenn gelistet).
 - Kein Node-Build. CSS: Tailwind 4 über `tailwindcss-rails` (Standalone-Binary) mit daisyUI 5 als vendored Plugin,
   Theme in `app/assets/tailwind/application.css`. daisyUI-Komponenten zuerst, Utility-Klassen für Layout.
 - Icons: OpenMoji über den Helper `icon(:name)`. Neue Icons als SVG nach `app/assets/images/openmoji/` und in `ApplicationHelper::ICONS`.

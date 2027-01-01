@@ -1,9 +1,17 @@
-# The preview of a shared lesson at /l/:share_token, also for signed-out visitors, and subscribing to it.
+# The list of listed lessons at /l (signed in only), the preview of a shared lesson at /l/:share_token, also for
+# signed-out visitors, and subscribing to it.
 class SharedLessonsController < ApplicationController
   PREVIEW_CARDS = 10
 
   allow_unauthenticated_access only: :show
-  before_action :set_lesson
+  before_action :set_lesson, except: :index
+
+  # Lessons other users chose to list (see DECISIONS.md), newest first. No author, no subscriber counts.
+  def index
+    @lessons = Lesson.listed.where.not(user_id: Current.user.id).left_joins(:lesson_cards).group(:id)
+      .select("lessons.*, COUNT(lesson_cards.id) AS cards_count").order(listed_at: :desc)
+    @subscribed = Current.user.lessons.where(source_lesson_id: @lessons.map(&:id)).pluck(:source_lesson_id, :id).to_h
+  end
 
   def show
     if authenticated? && Current.user.approved?
