@@ -1,4 +1,8 @@
 class AddSharingToLessons < ActiveRecord::Migration[8.1]
+  # Adding a foreign key makes Rails rebuild the table in SQLite. Inside a transaction it can't switch foreign keys off,
+  # so dropping the old cards table cascaded into review_items, card_tags and lesson_cards (see DECISIONS.md #17).
+  disable_ddl_transaction!
+
   def change
     change_table :lessons do |t|
       t.string :share_token, index: { unique: true }

@@ -20,6 +20,9 @@ Der Node-Prototyp, nach dem die App gebaut wurde, ist nur noch in der Git-Histor
 - Kein Node-Build. CSS: Tailwind 4 über `tailwindcss-rails` (Standalone-Binary) mit daisyUI 5 als vendored Plugin,
   Theme in `app/assets/tailwind/application.css`. daisyUI-Komponenten zuerst, Utility-Klassen für Layout.
 - Icons: OpenMoji über den Helper `icon(:name)`. Neue Icons als SVG nach `app/assets/images/openmoji/` und in `ApplicationHelper::ICONS`.
+- Migrationen (SQLite): Ein Foreign Key auf eine bestehende Tabelle (`add_foreign_key`, `add_reference … foreign_key:`,
+  `t.references … foreign_key:` in `change_table`) baut die Tabelle neu. Solche Migrationen brauchen `disable_ddl_transaction!`,
+  sonst löscht `ON DELETE CASCADE` beim Neuaufbau alle abhängigen Zeilen. Neue Tabellen mit Foreign Keys sind unproblematisch.
 - Tests: RSpec mit FactoryBot, keine Fixtures. Nur Ruby-Specs: Model, Interactor, Request. Keine Browser- oder System-Specs.
 - Keine Streaks, Ziele, Badges oder Zähler, die ein schlechtes Gewissen machen, auch nicht „nur optional“. Fortschritt
   zeigen ist erwünscht (wo stehe ich, wo mache ich weiter), aber ohne zu drängeln. Push-Nachrichten nur als Erinnerung,

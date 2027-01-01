@@ -189,3 +189,14 @@ clears its tombstone, and "Wieder aufnehmen" on the lesson page clears all of th
 
 Sync runs hourly (`SyncLessonsJob`) and when the subscriber opens the lesson more than 10 minutes after the last sync.
 Subscribed lessons can't be shared on, so a shared lesson is always its author's own.
+
+## 17. Incident: a migration cascaded away progress (2026-12-31)
+
+`AddSharingToLessons` added foreign keys to the existing `cards` and `lessons` tables. SQLite can't add a foreign key in
+place, so Rails rebuilds the table (copy, drop, create, copy back) and switches foreign keys off for that. Inside the
+migration's transaction `PRAGMA foreign_keys = OFF` does nothing, so dropping the old `cards` table ran `ON DELETE CASCADE`:
+all review items, review logs, tag links and lesson memberships were deleted. Cards, tags and lessons survived with their ids.
+
+Production was restored from the nightly backup of the same morning with `INSERT OR IGNORE` of the lost rows for cards that
+still existed; reviews from that day were lost. The migration now has `disable_ddl_transaction!`, which lets the rebuild
+really switch foreign keys off, and CLAUDE.md requires that for every foreign key added to an existing table.
