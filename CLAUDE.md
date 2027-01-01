@@ -23,9 +23,10 @@ Der Node-Prototyp, nach dem die App gebaut wurde, ist nur noch in der Git-Histor
 - Foreign Keys nur mit gutem Grund, nicht als Standard: `t.references … foreign_key: false` bzw. `add_reference` ohne
   `foreign_key`. Ein guter Grund ist z.B. eine Kaskade, die das Model nicht zuverlässig leisten kann. Der Grund steht als
   Kommentar in der Migration. Löschen und Aufräumen regeln sonst die Models (`dependent:`).
-- Migrationen (SQLite): Ein Foreign Key auf eine bestehende Tabelle (`add_foreign_key`, `add_reference … foreign_key:`,
-  `t.references … foreign_key:` in `change_table`) baut die Tabelle neu. Solche Migrationen brauchen `disable_ddl_transaction!`,
+- Migrationen (SQLite): `add_foreign_key`, `remove_column`, `change_column`, `change_column_null`, `change_column_default`,
+  `rename_column` und manche `add_column` bauen die Tabelle neu. Solche Migrationen brauchen `disable_ddl_transaction!`,
   sonst löscht `ON DELETE CASCADE` beim Neuaufbau alle abhängigen Zeilen (siehe `docs/DECISIONS.md` #17).
+  `config/initializers/sqlite_rebuild_guard.rb` bricht eine solche Migration ohne `disable_ddl_transaction!` ab.
 - Tests: RSpec mit FactoryBot, keine Fixtures. Nur Ruby-Specs: Model, Interactor, Request. Keine Browser- oder System-Specs.
 - Keine Streaks, Ziele, Badges oder Zähler, die ein schlechtes Gewissen machen, auch nicht „nur optional“. Fortschritt
   zeigen ist erwünscht (wo stehe ich, wo mache ich weiter), aber ohne zu drängeln. Push-Nachrichten nur als Erinnerung,

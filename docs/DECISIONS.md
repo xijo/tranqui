@@ -199,7 +199,10 @@ all review items, review logs, tag links and lesson memberships were deleted. Ca
 
 Production was restored from the nightly backup of the same morning with `INSERT OR IGNORE` of the lost rows for cards that
 still existed; reviews from that day were lost. The migration now has `disable_ddl_transaction!`, which lets the rebuild
-really switch foreign keys off, and CLAUDE.md requires that for every foreign key added to an existing table.
+really switch foreign keys off. Not only foreign keys cause a rebuild: `remove_column`, `change_column`, `change_column_null`,
+`change_column_default`, `rename_column` and some `add_column`s do too. So `config/initializers/sqlite_rebuild_guard.rb`
+refuses any rebuild while a transaction is open and foreign keys are on; a migration without `disable_ddl_transaction!`
+fails before it touches data. `.kamal/hooks/pre-deploy` backs up the database before every deploy.
 
 Since then, foreign keys are not the default. A new reference gets one only for a good reason, written down in the
 migration; otherwise the models clean up with `dependent:`. The existing foreign keys stay for now, because removing them
