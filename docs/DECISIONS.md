@@ -200,3 +200,7 @@ all review items, review logs, tag links and lesson memberships were deleted. Ca
 Production was restored from the nightly backup of the same morning with `INSERT OR IGNORE` of the lost rows for cards that
 still existed; reviews from that day were lost. The migration now has `disable_ddl_transaction!`, which lets the rebuild
 really switch foreign keys off, and CLAUDE.md requires that for every foreign key added to an existing table.
+
+Since then, foreign keys are not the default. A new reference gets one only for a good reason, written down in the
+migration; otherwise the models clean up with `dependent:`. The existing foreign keys stay for now, because removing them
+would rebuild the same tables again.
