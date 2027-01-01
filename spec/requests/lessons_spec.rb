@@ -53,6 +53,23 @@ RSpec.describe "Lessons" do
     expect(response.parsed_body.at_css("svg[role=img]")["aria-label"]).to eq("1 neu, 0 im Lernen, 0 sicher")
   end
 
+  it "offers practice on each lesson card: due first, then new, nothing when done" do
+    due = create(:lesson, user:, title: "Fällig")
+    fresh = create(:lesson, user:, title: "Neu")
+    create(:lesson, user:, title: "Leer")
+    card = create(:card, user:, es: "el sol", directions: %w[de_es])
+    card.review_items.first.update!(state: Scheduler::State::REVIEW, reps: 1, due: 1.hour.ago)
+    due.add_cards([ card ])
+    fresh.add_cards([ create(:card, user:, es: "la luna") ])
+
+    get lessons_path
+    buttons = response.parsed_body.css("li[id^=lesson_]").to_h { [ it.at_css(".font-semibold").text, it.css("form[action='#{study_sessions_path}'] button").map(&:text) ] }
+    expect(buttons).to eq("Fällig" => [ "Fällige üben · 1" ], "Neu" => [ "Neue lernen · 2" ], "Leer" => [])
+    form = response.parsed_body.at_css("li##{ActionView::RecordIdentifier.dom_id(due)} form[action='#{study_sessions_path}']")
+    expect(form.at_css("input[name=lesson_id]")["value"]).to eq(due.id.to_s)
+    expect(form.at_css("input[name=mode]")["value"]).to eq("due")
+  end
+
   it "practices only the cards of a lesson" do
     lesson = create(:lesson, user:)
     inside = create(:card, user:, es: "el sol")

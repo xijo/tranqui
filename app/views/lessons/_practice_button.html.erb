@@ -1,0 +1,9 @@
+<%# The lesson's practice button: due items first, then new ones, nothing when neither. stats: PracticeStats for the lesson. %>
+<% button_class = local_assigns.fetch(:button_class, "btn btn-primary btn-block") %>
+<% if stats.due.positive? %>
+  <%= button_to "Fällige üben · #{stats.due}", study_sessions_path, params: { mode: "due", lesson_id: lesson.id },
+        class: button_class, form: { class: local_assigns[:form_class] } %>
+<% elsif stats.new.positive? %>
+  <%= button_to "Neue lernen · #{[ stats.new, PracticeFilter::NEW_LIMIT ].min}", study_sessions_path,
+        params: { mode: "new", limit: PracticeFilter::NEW_LIMIT, lesson_id: lesson.id }, class: button_class, form: { class: local_assigns[:form_class] } %>
+<% end %>

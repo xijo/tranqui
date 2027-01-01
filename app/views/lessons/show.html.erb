@@ -23,12 +23,8 @@
 
     <%= render "lessons/status", status: @lesson.status %>
 
-    <% if @stats.due.positive? %>
-      <%= button_to "Fällige üben · #{@stats.due}", study_sessions_path, params: { mode: "due", lesson_id: @lesson.id },
-            class: "btn btn-primary btn-block", form: { class: "w-full" } %>
-    <% elsif @stats.new.positive? %>
-      <%= button_to "Neue lernen · #{[ @stats.new, PracticeFilter::NEW_LIMIT ].min}", study_sessions_path,
-            params: { mode: "new", limit: PracticeFilter::NEW_LIMIT, lesson_id: @lesson.id }, class: "btn btn-primary btn-block", form: { class: "w-full" } %>
+    <% if @stats.due.positive? || @stats.new.positive? %>
+      <%= render "lessons/practice_button", lesson: @lesson, stats: @stats, form_class: "w-full" %>
     <% elsif @cards.any? %>
       <p class="text-center text-base-content/70">Nichts fällig in dieser Lektion.</p>
     <% end %>

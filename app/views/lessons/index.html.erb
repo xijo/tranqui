@@ -15,17 +15,21 @@
     <ul class="flex flex-col gap-3">
       <% @lessons.each_with_index do |lesson, index| %>
         <li id="<%= dom_id(lesson) %>" class="flex items-start gap-2 rounded-box border border-base-300 p-3">
-          <%= link_to lesson, class: "flex min-w-0 flex-1 flex-col gap-2" do %>
-            <div>
-              <div class="font-semibold break-words"><%= lesson.title %></div>
-              <% if lesson.description %><div class="text-sm break-words text-base-content/70"><%= lesson.description %></div><% end %>
-              <% if lesson.subscribed? %><div class="text-xs text-base-content/60">abonniert</div><% elsif lesson.shared? %><div class="text-xs text-base-content/60">geteilt</div><% end %>
-            </div>
-            <%= render "lessons/status", status: lesson.status %>
-            <% if (practiced = @last_reviewed_at[lesson.id]) %>
-              <div class="text-xs text-base-content/60">Zuletzt geübt <%= practiced_label(practiced) %></div>
+          <div class="flex min-w-0 flex-1 flex-col gap-2">
+            <%= link_to lesson, class: "flex flex-col gap-2" do %>
+              <div>
+                <div class="font-semibold break-words"><%= lesson.title %></div>
+                <% if lesson.description %><div class="text-sm break-words text-base-content/70"><%= lesson.description %></div><% end %>
+                <% if lesson.subscribed? %><div class="text-xs text-base-content/60">abonniert</div><% elsif lesson.shared? %><div class="text-xs text-base-content/60">geteilt</div><% end %>
+              </div>
+              <%= render "lessons/status", status: lesson.status %>
+              <% if (practiced = @last_reviewed_at[lesson.id]) %>
+                <div class="text-xs text-base-content/60">Zuletzt geübt <%= practiced_label(practiced) %></div>
+              <% end %>
             <% end %>
-          <% end %>
+            <%= render "lessons/practice_button", lesson:, stats: PracticeStats.new(Current.user, lesson:),
+                  button_class: "btn btn-primary btn-soft btn-sm", form_class: "self-start" %>
+          </div>
           <% if @lessons.size > 1 %>
             <div class="flex flex-col">
               <%= button_to "↑", move_lesson_path(lesson, direction: "up"), method: :patch, disabled: index.zero?,
